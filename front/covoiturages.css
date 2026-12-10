@@ -1,0 +1,155 @@
+.covoit-page .title-line { scale: .58 1; }
+
+.ride-search { display: block; margin-top: 30px; }
+.search-modes { display: flex; flex-wrap: wrap; gap: 8px; padding-inline: 28px; }
+.search-modes .button {
+    min-height: 34px;
+    padding-inline: 12px;
+    border-radius: 8px 8px 0 0;
+    font-size: 17px;
+}
+.search-modes .button[aria-pressed="false"] { background: #f8b745; }
+.search-modes .button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; }
+
+.ride-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) minmax(150px, 1fr) minmax(105px, .58fr);
+    gap: 12px;
+    align-items: center;
+    padding: 16px 26px;
+}
+.ride-form .swap-button { width: auto; }
+.ride-form .date-field { margin-left: 0; }
+.ride-form input:not(:focus)::placeholder { color: #64716e; }
+.passengers-field { gap: 4px; }
+.passengers-field select {
+    min-width: 0;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--green);
+    font: inherit;
+    cursor: pointer;
+}
+.passenger-icon {
+    display: grid;
+    justify-items: center;
+    flex: 0 0 28px;
+    transform: scale(.65);
+    margin-inline: -5px;
+}
+.passenger-icon img { display: block; }
+.offer-time { grid-column: 1 / -1; justify-self: center; gap: 10px; height: auto; min-height: 42px; white-space: nowrap; }
+.offer-time input { min-height: 40px; }
+.submit-ride { grid-column: 1 / -1; justify-self: center; min-width: 145px; border: 1px solid var(--green); }
+
+.ride-note, .ride-feedback { margin: 0 24px 10px; color: var(--green); font-size: 14px; }
+.ride-feedback:empty { display: none; }
+.ride-list { display: grid; gap: 20px; }
+.ride-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 22px;
+    min-height: 188px;
+    padding: 18px 26px 18px 24px;
+}
+.ride-content { min-width: 0; }
+.ride-route {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    font-size: clamp(18px, 2vw, 23px);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+.ride-car { margin: -4px -4px -4px -5px; scale: .76; }
+.ride-arrow { margin-inline: -7px; transform: scale(-.73, .73); }
+.ride-details { padding-left: 44px; }
+.ride-category, .ride-rating, .ride-detour { color: #545d59; }
+.ride-category { font-size: 13px; }
+.ride-driver, .ride-rating, .ride-stops, .ride-schedule, .ride-carbon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 8px;
+}
+.ride-driver { margin-top: 5px; }
+.ride-rating { font-size: 13px; }
+.ride-verified { color: var(--green); font-size: 12px; }
+.ride-stops { margin-top: 2px; font-size: 12px; }
+.ride-stops img { transform: scaleX(-1); }
+.ride-schedule { margin-top: 3px; }
+.ride-detour { margin-top: 1px; font-size: 14px; }
+.ride-carbon { position: relative; margin-top: 14px; }
+.ride-carbon img { position: absolute; left: -20px; top: 50%; transform: translateY(-50%); }
+.ride-actions { display: flex; flex: 0 0 auto; align-items: flex-end; justify-content: space-between; flex-direction: column; }
+.ride-price {
+    min-width: 100px;
+    padding: 6px 12px;
+    border: 1px solid var(--green);
+    border-radius: 15px;
+    background: var(--field);
+    text-align: center;
+}
+.reserve-button { border: 1px solid var(--green); font-size: 14px; }
+.reserve-button:disabled { background: var(--field); color: var(--green); cursor: default; }
+.reserve-button:disabled:hover { filter: none; }
+
+.carpool-help { margin-top: 46px; }
+.help-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 5vw, 70px); margin-top: 22px; }
+.help-card { min-height: 295px; padding: 14px 20px 24px; text-align: center; }
+.help-card h3 { margin-top: 6px; font-size: 22px; }
+.help-card p { margin: 14px auto 0; max-width: 20ch; }
+.help-art { display: grid; place-items: center; height: 114px; }
+.verified-art { position: relative; width: 139px; height: 121px; scale: .78; }
+.verified-art img { position: absolute; }
+.verified-art img:nth-child(1) { top: 2px; left: 0; }
+.verified-art img:nth-child(2) { top: 29px; left: 23px; }
+.verified-art img:nth-child(3) { top: 63px; left: 23px; }
+.verified-art img:nth-child(4) { top: 52px; left: 92px; }
+.verified-art img:nth-child(5) { top: 105px; left: 94px; }
+.funding-art { scale: .69; margin-block: -22px; }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.dialog-close { border: 1px solid var(--green); }
+
+@media (max-width: 850px) {
+    .ride-form { grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr); gap: 10px; padding: 15px; }
+    .ride-form .date-field { grid-column: 1 / 3; }
+    .ride-search { margin-top: 23px; }
+    .search-modes { padding-inline: 15px; }
+    .search-modes .button { min-height: 34px; font-size: 14px; }
+    .ride-card { padding: 15px 19px; }
+    .ride-note, .ride-feedback { margin-left: 0; }
+    .carpool-help { margin-top: 30px; }
+    .help-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .help-placeholder { display: none; }
+}
+
+@media (max-width: 525px) {
+    .covoit-page .intro h1 { font-size: clamp(33px, 8vw, 44px); }
+    .covoit-page .title-line { scale: .38 1; }
+    .ride-form { grid-template-columns: minmax(0, 1fr) 36px; }
+    .ride-form > label { grid-column: 1 / -1; }
+    .ride-form > label:first-child { grid-column: 1; }
+    .ride-form .date-field { grid-column: 1 / -1; }
+    .ride-form .passengers-field { height: 46px; }
+    .ride-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .ride-details { padding-left: 0; }
+    .ride-carbon { padding-left: 21px; }
+    .ride-carbon img { left: 0; }
+    .ride-actions { flex-direction: row; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ride-price { min-width: 75px; font-size: 14px; }
+    .help-card { min-height: 0; padding: 12px 12px 21px; }
+    .help-card h3 { font-size: 18px; }
+    .help-card p { margin-top: 8px; font-size: 14px; }
+    .help-art { height: 84px; }
+    .verified-art { scale: .57; margin-block: -12px; }
+    .funding-art { scale: .49; margin-block: -37px; }
+}
+
+@media (max-width: 350px) {
+    .help-grid { grid-template-columns: minmax(0, 1fr); }
+}
