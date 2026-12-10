@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aléa Relais vous aide à trouver une alternative en cas d'imprévu sur votre trajet.">
+    <title>Aléa Relais — Votre allié mobilité</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./trajets.css">
+    <script src="trajets.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+    <div class="navbar container">
+        <a class="brand" href="index.html" aria-label="Aléa Relais, accueil">Aléa Relais</a>
+
+        <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="primary-navigation">
+            <span></span><span></span><span></span>
+        </button>
+
+        <nav class="nav-links" id="primary-navigation" aria-label="Navigation principale">
+            <a href="trajets.html">Mes trajets</a>
+            <span class="nav-separator">|</span>
+            <a href="#solutions">Les plans B</a>
+            <span class="nav-separator">|</span>
+            <a href="#covoiturage">Le covoiturage</a>
+            <span class="nav-separator">|</span>
+            <a href="#aides">Aides financières</a>
+            <span class="nav-separator">|</span>
+            <a href="#zones">Zones couvertes</a>
+        </nav>
+
+        <div class="nav-actions">
+            <a class="button button-outline button-small" href="#connexion">Connexion</a>
+            <a class="button button-yellow button-small" href="#inscription">Créer un compte</a>
+            <button class="menu-round" type="button" aria-label="Ouvrir les options">☰</button>
+        </div>
+    </div>
+</header>
+
+
+<main class="trajets-page">
+
+    <section class="trajets-intro">
+        <p class="section-label">VOTRE MOBILITÉ</p>
+        <h1>Trouvez votre solution de mobilité</h1>
+        <p>
+            Préparez votre déplacement et découvrez
+            les alternatives disponibles autour de vous.
+        </p>
+    </section>
+
+    <section class="search-section" id="recherche">
+        <h2>Où souhaitez-vous aller ?</h2>
+
+        <form id="trajet-form">
+            <div class="form-group">
+                <label for="depart">Lieu de départ</label>
+                <input type="text" id="depart"
+                       placeholder="Ville de départ" required>
+            </div>
+
+            <div class="form-group">
+                <label for="arrivee">Destination</label>
+                <input type="text" id="arrivee"
+                       placeholder="Ville d'arrivée" required>
+            </div>
+
+            <div class="form-group">
+                <label for="date">Date du trajet</label>
+                <input type="date" id="date">
+            </div>
+
+            <button type="submit" class="cta-button">
+                Rechercher un trajet
+            </button>
+        </form>
+    </section>
+
+    <section class="map-section">
+        <div class="map-header">
+            <div>
+                <h2>Explorez les trajets</h2>
+                <p>Visualisez les possibilités autour de vous.</p>
+            </div>
+        </div>
+
+        <div class="map-container" id="map">
+            <p>Votre carte interactive apparaîtra ici.</p>
+        </div>
+    </section>
+
+    <section class="solutions-section">
+        <h2>Les solutions disponibles</h2>
+        <p>
+            Découvrez les différentes possibilités
+            pour effectuer votre déplacement.
+        </p>
+
+        <div class="solutions-grid">
+            <article class="solution-card">
+                <h3>Transports en commun</h3>
+                <p>Bus, métro, train...</p>
+            </article>
+
+            <article class="solution-card">
+                <h3>Covoiturage</h3>
+                <p>Partagez vos déplacements.</p>
+            </article>
+
+            <article class="solution-card">
+                <h3>Mobilité douce</h3>
+                <p>Vélo et déplacements à pied.</p>
+            </article>
+        </div>
+    </section>
+
+
+
+    <!-- TRAJETS PROGRAMMÉS -->
+    <section class="programmes-section" id="mes-trajets">
+        <div class="programmes-tabs" role="tablist" aria-label="Mes trajets">
+            <button class="programme-tab active" type="button" role="tab" aria-selected="true">Mes trajets</button>
+            <button class="programme-tab" type="button" role="tab" aria-selected="false">Historique des trajets</button>
+        </div>
+
+        <h2 class="programmes-title">Vos trajets programmés</h2>
+
+        <article class="trajet-card">
+            <div class="trajet-card-top">
+                <div class="trajet-route">
+                    <div class="trajet-place">
+                        <span class="transport-icons" aria-hidden="true">🚌 🚆</span>
+                        <div><strong>Domicile</strong><small>(Gare de Rennes)</small></div>
+                    </div>
+                    <span class="route-arrow" aria-hidden="true">→</span>
+                    <div class="trajet-place destination">
+                        <div><strong>Travail</strong><small>(Campus Beaulieu)</small></div>
+                    </div>
+                </div>
+                <span class="favorite-label">Favori</span>
+                <a class="detail-link" href="#details-trajet">Voir détail <span aria-hidden="true">→</span></a>
+            </div>
+
+            <div class="trajet-card-bottom">
+                <div class="trajet-infos">
+                    <p><span aria-hidden="true">◷</span> Prochain départ<br><strong>Dans 12 minutes (à 17h42)</strong></p>
+                    <p><span aria-hidden="true">◷</span> À l'heure<br><strong>Métro B / Bus C4</strong></p>
+                </div>
+                <p class="co2-info">🌿 28g CO2 (85% économisé)</p>
+                <div class="mini-map" aria-label="Aperçu de la carte">MAPS</div>
+            </div>
+        </article>
+
+        <article class="trajet-alert-card">
+            <div class="alert-card-heading">
+                <span class="alert-pill">ALERTE PERTURBATION EN COURS</span>
+                <p>PLAN B RECOMMANDÉ : <strong>Ligne bus C2 / Métro A</strong></p>
+            </div>
+
+            <div class="trajet-route alert-route">
+                <div class="trajet-place">
+                    <span class="transport-icons" aria-hidden="true">🚌 🚆</span>
+                    <div><strong>Domicile</strong><small>(Gare de Rennes)</small></div>
+                </div>
+                <span class="route-arrow" aria-hidden="true">→</span>
+                <div class="trajet-place destination">
+                    <div><strong>Travail</strong><small>(Campus Beaulieu)</small></div>
+                </div>
+            </div>
+
+            <span class="delay-pill">Bus C4 retardé +15 min</span>
+
+            <div class="plan-b-row">
+                <div class="plan-b-info">
+                    <h3>Plan B disponible immédiatement : Métro b + Vélo STAR</h3>
+                    <div class="plan-b-details">
+                        <span>AVANTAGE : Arrivée à 18h02 (+3 min)</span>
+                        <span>🌿 32g CO2 (90% économisé)</span>
+                        <strong>18 min</strong>
+                    </div>
+                </div>
+                <div class="plan-b-actions">
+                    <a class="plan-b-button" href="#itineraire-alternatif">Activer le plan B <span aria-hidden="true">→</span></a>
+                    <a class="alternative-link" href="#itineraire-alternatif">Voir l'itinéraire alternatif</a>
+                </div>
+            </div>
+        </article>
+
+        <article class="trajet-card leisure-card">
+            <h3 class="leisure-title">Loisirs / Activités</h3>
+            <div class="trajet-card-top">
+                <div class="trajet-route">
+                    <div class="trajet-place">
+                        <span class="transport-icons" aria-hidden="true">🚌 🚆</span>
+                        <div><strong>Domicile</strong><small>(Gare de Rennes)</small></div>
+                    </div>
+                    <span class="route-arrow" aria-hidden="true">→</span>
+                    <div class="trajet-place destination">
+                        <div><strong>Travail</strong><small>(Campus Beaulieu)</small></div>
+                    </div>
+                </div>
+                <span class="favorite-label">Favori</span>
+                <a class="detail-link" href="#details-loisirs">Voir détail <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="trajet-card-bottom">
+                <div class="trajet-infos">
+                    <p><span aria-hidden="true">◷</span> Prochain départ<br><strong>Dans 12 minutes (à 17h42)</strong></p>
+                    <p><span aria-hidden="true">◷</span> À l'heure<br><strong>Métro B / Bus C4</strong></p>
+                </div>
+                <p class="co2-info">🌿 28g CO2 (85% économisé)</p>
+                <div class="mini-map" aria-label="Aperçu de la carte">MAPS</div>
+            </div>
+        </article>
+    </section>
+
+</main>
