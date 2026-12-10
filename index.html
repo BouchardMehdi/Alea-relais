@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Aléa Relais vous aide à trouver une alternative en cas d'imprévu sur votre trajet.">
+  <title>Aléa Relais — Votre allié mobilité</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="navbar container">
+      <a class="brand" href="#" aria-label="Aléa Relais, accueil">LOGO</a>
+
+      <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="primary-navigation">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" id="primary-navigation" aria-label="Navigation principale">
+        <a href="#trajets">Mes trajets</a>
+        <span class="nav-separator">|</span>
+        <a href="#solutions">Les plans B</a>
+        <span class="nav-separator">|</span>
+        <a href="#covoiturage">Le covoiturage</a>
+        <span class="nav-separator">|</span>
+        <a href="#aides">Aides financières</a>
+        <span class="nav-separator">|</span>
+        <a href="#zones">Zones couvertes</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="button button-outline button-small" href="#connexion">Connexion</a>
+        <a class="button button-yellow button-small" href="#inscription">Créer un compte</a>
+        <button class="menu-round" type="button" aria-label="Ouvrir les options">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container" id="trajets">
+      <div class="hero-copy">
+        <p class="eyebrow">Un imprévu sur votre trajet en transports ?</p>
+        <h1>Aléa Relais</h1>
+        <p class="hero-subtitle">Votre allié mobilité</p>
+        <p class="hero-description">Soyez toujours informé et trouvez<br class="desktop-break"> la meilleure alternative en un instant.</p>
+      </div>
+
+      <form class="journey-search" id="journey-form">
+        <label class="sr-only" for="journey">Votre trajet ou votre ligne</label>
+        <input id="journey" name="journey" type="text" placeholder="Saisissez votre trajet, votre ligne ou votre destination..." required>
+        <button class="button button-coral search-button" type="submit">Trouver une alternative</button>
+        <a class="button button-soft" href="#solutions">Découvrir les solutions</a>
+        <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="features-section container" id="solutions">
+      <div class="section-heading">
+        <span></span>
+        <h2>Nos fonctionnalités</h2>
+        <span></span>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">⌖</div>
+          <h3>Mes trajets</h3>
+          <p>Retrouvez les informations utiles pour organiser vos déplacements.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">↗</div>
+          <h3>Les plans B</h3>
+          <p>Explorez des alternatives lorsque votre trajet ne se déroule pas comme prévu.</p>
+        </article>
+        <article class="feature-card" id="covoiturage">
+          <div class="feature-icon" aria-hidden="true">⇄</div>
+          <h3>Covoiturage</h3>
+          <p>Découvrez d'autres possibilités pour rejoindre votre destination.</p>
+        </article>
+        <article class="feature-card" id="aides">
+          <div class="feature-icon" aria-hidden="true">€</div>
+          <h3>Aides financières</h3>
+          <p>Informez-vous sur les dispositifs qui peuvent réduire vos frais de transport.</p>
+        </article>
+        <article class="feature-card" id="zones">
+          <div class="feature-icon" aria-hidden="true">◎</div>
+          <h3>Zones couvertes</h3>
+          <p>Identifiez les solutions disponibles près de chez vous.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">◷</div>
+          <h3>Infos & alertes</h3>
+          <p>Anticipez les perturbations et adaptez votre itinéraire plus facilement.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wide-panel container" id="apropos">
+      <div class="panel-copy">
+        <p class="eyebrow">Une mobilité plus sereine</p>
+        <h2>Un imprévu ne devrait pas bloquer votre journée.</h2>
+        <p>Aléa Relais rassemble des pistes et des informations pour vous aider à rebondir lorsque votre trajet habituel est perturbé.</p>
+        <a class="text-link" href="#inscription">En savoir plus <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="panel-visual" aria-hidden="true">
+        <div class="route-line"></div>
+        <div class="route-point point-one"></div>
+        <div class="route-point point-two"></div>
+        <div class="route-point point-three"></div>
+        <div class="route-tag">Votre itinéraire, autrement</div>
+      </div>
+    </section>
+
+    <section class="bottom-panel container">
+      <div class="bottom-panel-content">
+        <p class="eyebrow">Aléa Relais — votre allié mobilité</p>
+        <h2>Gardez toujours une longueur d'avance.</h2>
+        <p>Préparez vos déplacements et découvrez de nouvelles alternatives, même lorsque l'imprévu s'invite sur votre parcours.</p>
+        <a class="button button-coral" href="#inscription">Rejoindre Aléa Relais</a>
+      </div>
+      <div class="bottom-decoration" aria-hidden="true">
+        <div class="decoration-circle"></div>
+        <div class="decoration-circle decoration-circle-small"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="inscription">
+    <div class="container footer-inner">
+      <a class="brand" href="#">LOGO</a>
+      <p>Aléa Relais — Votre allié mobilité.</p>
+      <div class="footer-links">
+        <a href="#apropos">À propos</a>
+        <a href="#solutions">Fonctionnalités</a>
+        <a href="#connexion">Connexion</a>
+      </div>
+      <small>© <span id="current-year"></span> Aléa Relais. Tous droits réservés.</small>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
