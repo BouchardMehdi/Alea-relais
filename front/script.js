@@ -38,33 +38,4 @@ for (const button of document.querySelectorAll("[data-details]")) {
     });
 }
 
-const mapContainer = document.querySelector(".home-map");
-const mapMessage = mapContainer.querySelector(".map-message");
-
-if (window.L) {
-    const map = L.map(mapContainer, { scrollWheelZoom: false, minZoom: 10, maxZoom: 19 });
-    const stops = [
-        { name: "Gare de Rennes", coordinates: [48.1035, -1.6724] },
-        { name: "Campus de Beaulieu", coordinates: [48.1175, -1.6382] },
-    ];
-    const markers = stops.map(({ name, coordinates }) => L.circleMarker(coordinates, {
-        radius: 5, color: "#fff", weight: 2, fillColor: "#0e4d45", fillOpacity: 1,
-    }).bindTooltip(name));
-    const markerGroup = L.featureGroup(markers).addTo(map);
-    map.fitBounds(markerGroup.getBounds(), { padding: [20, 16], maxZoom: 14 });
-
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).on("tileload", () => {
-        mapContainer.classList.remove("map-unavailable");
-        mapMessage.hidden = true;
-    }).on("load", () => {
-        if (mapContainer.querySelector(".leaflet-tile-loaded")) return;
-        mapContainer.classList.add("map-unavailable");
-        mapMessage.textContent = "Fond de carte indisponible.";
-        mapMessage.hidden = false;
-    }).addTo(map);
-} else {
-    mapMessage.textContent = "Carte indisponible.";
-}
+initDemoTripMaps();
