@@ -1,6 +1,7 @@
 .covoit-page .title-line { scale: .58 1; }
 
-.ride-search { display: block; margin-top: 30px; }
+.covoit-page .trips-content { margin-top: -94px; }
+.ride-search { display: block; }
 .search-modes { display: flex; flex-wrap: wrap; gap: 8px; padding-inline: 28px; }
 .search-modes .button {
     min-height: 34px;
@@ -112,20 +113,24 @@
 .verified-art img:nth-child(4) { top: 52px; left: 92px; }
 .verified-art img:nth-child(5) { top: 105px; left: 94px; }
 .funding-art { scale: .69; margin-block: -22px; }
+.emergency-art { position: relative; width: 139px; height: 134px; margin-block: -10px; scale: .78; }
+.emergency-art img { position: absolute; top: 0; left: 0; }
+.emergency-art img:nth-child(2) { top: 23px; left: 25px; }
+.emergency-art img:nth-child(3) { top: 52px; left: 47px; }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .dialog-close { border: 1px solid var(--green); }
 
 @media (max-width: 850px) {
     .ride-form { grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr); gap: 10px; padding: 15px; }
     .ride-form .date-field { grid-column: 1 / 3; }
-    .ride-search { margin-top: 23px; }
+    .covoit-page .trips-content { margin-top: -70px; }
+    .covoit-page .trips-hero .trips-hero-content { padding-bottom: 94px; }
     .search-modes { padding-inline: 15px; }
     .search-modes .button { min-height: 34px; font-size: 14px; }
     .ride-card { padding: 15px 19px; }
     .ride-note, .ride-feedback { margin-left: 0; }
     .carpool-help { margin-top: 30px; }
     .help-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .help-placeholder { display: none; }
 }
 
 @media (max-width: 525px) {
@@ -148,6 +153,7 @@
     .help-art { height: 84px; }
     .verified-art { scale: .57; margin-block: -12px; }
     .funding-art { scale: .49; margin-block: -37px; }
+    .emergency-art { scale: .57; margin-block: -25px; }
 }
 
 @media (max-width: 350px) {
