@@ -51,7 +51,7 @@ form.addEventListener("submit", (event) => {
 });
 
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-const maps = [];
+const maps = initDemoTripMaps();
 
 function selectTab(selected) {
     for (const tab of tabs) {
@@ -113,50 +113,3 @@ activatePlan.addEventListener("click", () => {
     activatePlan.setAttribute("aria-pressed", String(active));
     activatePlan.firstChild.textContent = active ? "Plan B activé " : "Activer le plan B ";
 });
-
-const stops = [
-    { name: "Gare de Rennes", coordinates: [48.1035, -1.6724] },
-    { name: "Campus de Beaulieu", coordinates: [48.1175, -1.6382] },
-];
-
-for (const container of document.querySelectorAll(".trip-map")) {
-    const message = container.querySelector(".map-message");
-    const leaflet = window.L;
-    if (!leaflet) {
-        message.textContent = "Carte indisponible.";
-        continue;
-    }
-
-    const map = leaflet.map(container, {
-        scrollWheelZoom: false,
-        minZoom: 10,
-        maxZoom: 19,
-    });
-    maps.push(map);
-
-    const markers = stops.map(({ name, coordinates }) => leaflet.circleMarker(coordinates, {
-        radius: 5,
-        color: "#fff",
-        weight: 2,
-        fillColor: "#0e4d45",
-        fillOpacity: 1,
-    }).bindTooltip(name));
-    const markerGroup = leaflet.featureGroup(markers).addTo(map);
-    map.fitBounds(markerGroup.getBounds(), { padding: [28, 22], maxZoom: 14 });
-
-    const tiles = leaflet.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    });
-    tiles.on("tileload", () => {
-        container.classList.remove("map-unavailable");
-        message.hidden = true;
-    });
-    tiles.on("load", () => {
-        if (container.querySelector(".leaflet-tile-loaded")) return;
-        container.classList.add("map-unavailable");
-        message.textContent = "Fond de carte indisponible.";
-        message.hidden = false;
-    });
-    tiles.addTo(map);
-}

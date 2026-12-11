@@ -258,6 +258,24 @@ button { cursor: pointer; }
     background: #d9d9d9;
 }
 .trip-map .leaflet-control-zoom a { width: 24px; height: 24px; line-height: 24px; }
+
+.leaflet-top.leaflet-right .map-route-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 2px 7px;
+    margin: 4px 4px 0 0;
+    padding: 3px 5px;
+    border-radius: 5px;
+    background: #fffc;
+    list-style: none;
+    color: #172522;
+    font: 700 10px/1.2 "DM Sans", sans-serif;
+    pointer-events: none;
+}
+.map-route-legend li { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+.map-route-legend span { width: 10px; height: 0; border-top: 2px solid; }
+
 .map-message {
     position: absolute;
     inset: 0;
@@ -270,7 +288,14 @@ button { cursor: pointer; }
     text-align: center;
     pointer-events: none;
 }
-.trip-map.map-unavailable .map-message { background: #f4f7f6d9; }
+.trip-map.map-unavailable .map-message {
+    inset: auto auto 15px 4px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    background: #f4f7f6e8;
+    font-size: 11px;
+}
+
 
 .alert-card {
     display: flex;
