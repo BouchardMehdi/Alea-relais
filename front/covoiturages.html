@@ -7,10 +7,12 @@
     <title>Les covoiturages — Aléa Relais</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;500;600;700&amp;family=Outfit:wght@700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&amp;family=Outfit:wght@500;700&amp;display=swap" rel="stylesheet">
     <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,700&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="trajets.css">
     <link rel="stylesheet" href="covoiturages.css">
+    <link rel="stylesheet" href="mobile.css">
+    <script defer src="navigation.js"></script>
     <script defer src="demo-api.js"></script>
     <script defer src="covoiturages.js"></script>
 </head>
@@ -19,23 +21,28 @@
     <div class="header-content">
         <a class="brand" href="index.html" aria-label="Aléa Relais, accueil">
             <span class="brand-mark" aria-hidden="true">
-                <img src="assets/brand/badge.svg" alt="">
-                <img src="assets/brand/bus.svg" alt="">
+                <picture><source media="(max-width: 600px)" srcset="assets/mobile/logo-badge.svg"><img src="assets/brand/badge.svg" alt=""></picture>
+                <picture><source media="(max-width: 600px)" srcset="assets/mobile/logo-bus.svg"><img src="assets/brand/bus.svg" alt=""></picture>
             </span>
             <span>Aléa Relais</span>
         </a>
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
-        <nav class="nav-links" id="primary-navigation" aria-label="Navigation principale">
-            <a href="trajets.html">Mes trajets</a>
-            <a href="index.html#solutions">Les plan B</a>
-            <a href="covoiturages.html" aria-current="page">Les covoiturages</a>
-            <a href="index.html#aides">Aides financières</a>
-            <a href="index.html#zones">Zones couvertes</a>
-        </nav>
-        <img class="nav-rule" src="assets/trajets/nav-rule.svg" alt="">
-        <div class="nav-actions">
-            <button type="button" class="button button-outline" data-details="connexion">Connexion</button>
-            <button type="button" class="button button-amber" data-details="compte">Créer un compte</button>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+            <span class="menu-label">Menu</span>
+            <span class="menu-bars" aria-hidden="true"></span>
+        </button>
+        <div class="nav-panel" id="site-menu">
+            <nav class="nav-links" aria-label="Navigation principale">
+                <a href="trajets.html">Mes trajets</a>
+                <a href="index.html#solutions">Les plans B</a>
+                <a href="covoiturages.html" aria-current="page">Les covoiturages</a>
+                <a href="index.html#aides">Aides financières</a>
+                <a href="index.html#zones">Zones couvertes</a>
+            </nav>
+            <img class="nav-rule" src="assets/trajets/nav-rule.svg" alt="">
+            <div class="nav-actions">
+                <button type="button" class="button button-outline" data-details="connexion">Connexion</button>
+                <button type="button" class="button button-amber" data-details="compte">Créer un compte</button>
+            </div>
         </div>
     </div>
 </header>
@@ -75,7 +82,7 @@
             <label class="trip-field date-field">
                 <img src="assets/trajets/calendar.svg" alt="">
                 <span class="sr-only">Date du trajet</span>
-                <input id="ride-date" name="date" type="date">
+                <input id="ride-date" name="date" type="date"><span class="mobile-date-placeholder" aria-hidden="true">Date</span>
             </label>
             <label class="trip-field passengers-field">
                 <span class="passenger-icon" aria-hidden="true">
@@ -121,6 +128,7 @@
         <div class="help-grid">
             <article class="card help-card">
                 <div class="help-art" aria-hidden="true">
+                    <img class="mobile-help-art" src="assets/mobile/profil.svg" alt="">
                     <div class="verified-art">
                         <img src="assets/covoiturages/profile-card.svg" alt="">
                         <img src="assets/covoiturages/profile-detail-long.svg" alt="">
@@ -133,19 +141,20 @@
                 <p>Chaque conducteur et passager est vérifié et son identité validée.</p>
             </article>
             <article class="card help-card">
-                <div class="help-art"><img class="funding-art" src="assets/covoiturages/funding.svg" alt=""></div>
+                <div class="help-art"><img class="mobile-help-art" src="assets/mobile/financement.svg" alt=""><img class="funding-art" src="assets/covoiturages/funding.svg" alt=""></div>
                 <h3>Financement</h3>
                 <p>Trajets gratuits ou à coût réduit grâce aux aides locales.</p>
             </article>
             <article class="card help-card">
                 <div class="help-art" aria-hidden="true">
+                    <img class="mobile-help-art" src="assets/mobile/urgence.svg" alt="">
                     <div class="emergency-art">
                         <img src="assets/covoiturages/emergency-seal.svg" alt="">
                         <img src="assets/covoiturages/emergency-ring.svg" alt="">
                         <img src="assets/covoiturages/emergency-check.svg" alt="">
                     </div>
                 </div>
-                <h3>Solution relais<br>d’urgence</h3>
+                <h3>Solution relais<br> d’urgence</h3>
                 <p>Idée en plan B en cas de grève, retard ou panne de bus/métro</p>
             </article>
         </div>
@@ -157,19 +166,20 @@
     <div class="footer-content">
         <a class="brand" href="index.html" aria-label="Aléa Relais, accueil">
             <span class="brand-mark" aria-hidden="true">
-                <img src="assets/brand/badge.svg" alt="">
-                <img src="assets/brand/bus.svg" alt="">
+                <picture><source media="(max-width: 600px)" srcset="assets/mobile/logo-badge.svg"><img src="assets/brand/badge.svg" alt=""></picture>
+                <picture><source media="(max-width: 600px)" srcset="assets/mobile/logo-bus.svg"><img src="assets/brand/bus.svg" alt=""></picture>
             </span>
             <span>Aléa Relais</span>
         </a>
         <nav class="footer-nav" aria-label="Navigation du pied de page">
             <a href="trajets.html">Mes trajets</a>
-            <a href="index.html#solutions">Les plan B</a>
-            <a href="covoiturages.html" aria-current="page">Les covoiturages</a>
+            <a href="index.html#solutions"><span class="desktop-label">Les plan B</span><span class="mobile-label">Plan B</span></a>
+            <a href="covoiturages.html" aria-current="page"><span class="desktop-label">Les covoiturages</span><span class="mobile-label">Covoiturages</span></a>
             <a href="index.html#aides">Aides financières</a>
             <a href="index.html#zones">Zones couvertes</a>
         </nav>
         <img class="nav-rule" src="assets/trajets/nav-rule.svg" alt="">
+        <small class="mobile-footer-copy">© Aléa Relais</small>
     </div>
 </footer>
 
@@ -179,7 +189,7 @@
             <h3 class="ride-route">
                 <img class="ride-car" src="assets/covoiturages/car.svg" alt="">
                 <span data-field="departure"></span>
-                <img class="ride-arrow" src="assets/trajets/route-arrow.svg" alt="vers">
+                <img class="ride-arrow" src="assets/trajets/route-arrow.svg" alt="vers"><span class="mobile-route-arrow"> → </span>
                 <span data-field="destination"></span>
             </h3>
             <div class="ride-details">

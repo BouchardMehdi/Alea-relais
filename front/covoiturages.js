@@ -28,8 +28,6 @@ const submit = document.querySelector(".submit-ride");
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
 const dialog = document.querySelector("#ride-dialog");
 const confirmReservation = document.querySelector("#confirm-reservation");
-const menuToggle = document.querySelector(".menu-toggle");
-const nav = document.querySelector("#primary-navigation");
 let search = { departure: "", destination: "", date: "", seats: 1 };
 let pendingRide;
 
@@ -227,10 +225,5 @@ for (const button of document.querySelectorAll("[data-details]")) {
         showDialog(button.textContent, "Cette fonctionnalité sera disponible avec l’application.");
     });
 }
-
-menuToggle.addEventListener("click", () => {
-    const open = nav.classList.toggle("is-open");
-    menuToggle.setAttribute("aria-expanded", String(open));
-});
 
 loadRides();

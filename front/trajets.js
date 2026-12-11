@@ -1,11 +1,3 @@
-const menuToggle = document.querySelector(".menu-toggle");
-const navigation = document.querySelector("#primary-navigation");
-
-menuToggle.addEventListener("click", () => {
-    const isOpen = navigation.classList.toggle("is-open");
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
-});
-
 const form = document.querySelector("#trajet-form");
 const departure = document.querySelector("#depart");
 const destination = document.querySelector("#arrivee");

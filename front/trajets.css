@@ -56,7 +56,9 @@ button { cursor: pointer; }
     border-radius: 15px;
     background: var(--paper);
 }
-.brand-mark img { grid-area: 1 / 1; display: block; }
+.brand-mark picture { grid-area: 1 / 1; }
+.brand-mark img { display: block; }
+.nav-panel { display: contents; }
 .nav-links, .footer-nav {
     display: flex;
     align-items: center;
@@ -457,7 +459,7 @@ body:has(.trip-map.map-expanded) { overflow: hidden; }
         font-size: 15px;
     }
     .nav-links { display: none; order: 4; flex-basis: 100%; margin-left: 0; padding: 12px 0; }
-    .nav-links.is-open { display: flex; flex-wrap: wrap; gap: 14px 24px; }
+    .nav-panel.is-open .nav-links { display: flex; flex-wrap: wrap; gap: 14px 24px; }
     .nav-links a + a { margin-left: 0; }
     .nav-links a + a::before, .nav-rule { display: none; }
 }
