@@ -5,14 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Retrouvez vos trajets programmés, vos plans B et votre bilan de mobilité Aléa Relais.">
     <title>Mes trajets — Aléa Relais</title>
+    <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&amp;family=Outfit:wght@500;700&amp;display=swap" rel="stylesheet">
     <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,700&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
           integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-    <link rel="stylesheet" href="trajets.css">
-    <link rel="stylesheet" href="mobile.css">
+    <link rel="stylesheet" href="trajets.css?v=2">
+    <link rel="stylesheet" href="mobile.css?v=2">
     <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script defer src="navigation.js"></script>
@@ -115,7 +116,7 @@
                 <div class="trip-route">
                     <div class="transport-icons" aria-hidden="true"><img src="assets/trajets/bus.svg" alt=""><img src="assets/trajets/train.svg" alt=""></div>
                     <p class="trip-place">Départ<small data-demo="departure">—</small></p>
-                    <img class="route-arrow" src="assets/trajets/route-arrow.svg" alt="">
+                    <span class="route-arrow" aria-hidden="true"></span>
                     <p class="trip-place">Destination<small data-demo="destination">—</small></p>
                 </div>
                 <span class="favorite">Exemple</span>
@@ -140,11 +141,11 @@
                     <span class="alert-pill"><span data-demo="alertTitle">Infos trafic STAR</span></span>
                     <p><span data-demo="alertDescription">Chargement des infos trafic…</span></p>
                 </div>
-                <a class="alternative-button" href="https://www.star.fr/se-deplacer/info-trafic">Toutes les infos trafic STAR</a>
+                <a class="traffic-link" href="https://www.star.fr/se-deplacer/info-trafic">Toutes les infos trafic STAR</a>
                 <div class="trip-route" hidden>
                     <div class="transport-icons" aria-hidden="true"><img src="assets/trajets/bus-alert.svg" alt=""><img src="assets/trajets/train-alert.svg" alt=""></div>
                     <p class="trip-place">Départ<small data-demo="departure">—</small></p>
-                    <img class="route-arrow" src="assets/trajets/route-arrow.svg" alt="">
+                    <span class="route-arrow" aria-hidden="true"></span>
                     <p class="trip-place">Destination<small data-demo="destination">—</small></p>
                 </div>
                 <div class="plan-row" hidden>

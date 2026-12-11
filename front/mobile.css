@@ -182,7 +182,7 @@
     .next-status strong { padding: 8px 18px; border-radius: 100px; font-size: 15px; font-weight: 600; }
     .trip-map:not(:is(:fullscreen, .map-expanded)) { height: 112px; border-radius: 16px; }
     .dialog-route-map:not(:is(:fullscreen, .map-expanded)) { height: 170px; }
-    .home-alert { display: flex; flex-direction: column; align-items: flex-start; }
+    .home-alert { display: flex; flex-direction: column; align-items: flex-start; color: #32140f; }
     .home-alert-plan { display: contents; }
     .home-alert-plan h2 { order: -1; margin-bottom: 0; font-size: 11px; background: #bc231c; }
     .home-alert-intro p + p { margin-top: 3px; }
@@ -191,6 +191,7 @@
     .home-arrow-button { min-height: 44px; padding-inline: 14px; border: 1px solid var(--green); font-size: 14px; }
     .home-arrow-button img { margin-inline: -6px; scale: .56; }
     .other-route { line-height: 1.2; text-decoration: underline; background: none; font-size: 12px; }
+    .home-alert .other-route { color: inherit; }
     .home-prepare { grid-template-columns: 1fr; }
     .home-prepare h2 { font: 500 20px/1.2 var(--mobile-title); }
     .home-prepare p { margin-top: 4px; font-size: 13px; }
@@ -236,7 +237,7 @@
     .trip-info .carbon { padding-left: 0; color: var(--green); }
     .alert-card, .leisure-card, .monthly, .notifications { margin-top: 16px; }
     .alert-heading { display: grid; gap: 6px; margin-bottom: 10px; font-size: 12px; }
-    .alert-heading, .alert-card .trip-place, .alternative-button { color: #32140f; }
+    .alert-heading, .alert-card .trip-route, .alternative-button { color: #32140f; }
     .alert-pill, .delay-pill { min-height: 0; padding: 3px 10px; font-size: 11px; }
     .alert-pill { background: #bc231c; color: #fff; }
     .delay-pill { margin-top: 8px; }
