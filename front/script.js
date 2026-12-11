@@ -19,34 +19,44 @@ const mapContainer = dashboard.querySelector(".home-map");
 const mapMessage = mapContainer.querySelector(".map-message");
 const planButton = document.querySelector("#home-plan-button");
 
-function showDashboard({ nextTrip, alert, route, alternativeRoute }) {
-    function showRoute(active) {
-        const selected = active ? alternativeRoute : route;
+function showDashboard({ alert, alertsAvailable, route, alternativeRoute }) {
+    fillDemoFields(dashboard, {
+        alertTitle: alert?.title ?? "Infos trafic STAR",
+        alertDescription: trafficSummary(alert, alertsAvailable, route),
+        planSummary: alternativeRoute ? "Autre itinéraire : " + alternativeRoute.service + " (" + alternativeRoute.durationMinutes + " min)" : "",
+    });
+    if (!route) {
+        mapMessage.textContent = "Aucun itinéraire trouvé pour le prochain départ.";
+        return;
+    }
+
+    function showRoute(selected, active) {
         fillDemoFields(dashboard, {
             departure: selected.departure,
             destination: selected.destination,
-            countdown: active ? selected.durationMinutes + " min" : nextTrip.minutesUntilDeparture + " min",
-            timeLabel: active ? "Durée du plan B" : "Prévu dans",
-            time: "(" + (active ? alert.arrivalTime : nextTrip.departureTime) + ")",
-            status: active ? "Plan B" : nextTrip.status,
-            carbon: active ? alert.carbon : nextTrip.carbon,
-            alertTitle: alert.title,
-            planSummary: alert.planService + " (" + alternativeRoute.durationMinutes + " min)",
+            countdown: active ? selected.durationMinutes + " min" : (selected.firstTransitTime ?? selected.departureTime),
+            timeLabel: active ? "Durée du plan B" : (selected.firstTransitTime ? "Passage à l’arrêt" : "Départ"),
+            time: active ? "Arrivée à " + selected.arrivalTime : "",
+            status: selected.status + " · " + selected.service,
         });
     }
 
-    showRoute(false);
+    showRoute(route, false);
     const map = createDemoTripMap(mapContainer, route);
+    if (!alternativeRoute) return;
+
     planButton.disabled = false;
     planButton.addEventListener("click", () => {
         const active = planButton.getAttribute("aria-pressed") !== "true";
         planButton.setAttribute("aria-pressed", String(active));
         planButton.querySelector("span").textContent = active ? "Plan B activé" : "Activer le plan B";
-        showRoute(active);
-        map.setRoute(active ? alternativeRoute : route);
+        const selected = active ? alternativeRoute : route;
+        showRoute(selected, active);
+        map.setRoute(selected);
     });
 }
 
-getDemoData("demo").then(showDashboard).catch(() => {
-    mapMessage.textContent = "Données de démonstration indisponibles.";
+getDemoData("star/dashboard").then(showDashboard).catch(() => {
+    mapMessage.textContent = "Calcul des itinéraires STAR momentanément indisponible.";
+    fillDemoFields(dashboard, { alertDescription: "Infos trafic du trajet indisponibles." });
 });

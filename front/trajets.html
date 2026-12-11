@@ -64,24 +64,31 @@
     <div class="trajets-page trips-content">
 
     <form class="card trip-form" id="trajet-form">
-        <label class="trip-field">
-            <img class="pin" src="assets/trajets/pin.png" alt="">
-            <span class="sr-only">Lieu de départ</span>
-            <input id="depart" name="depart" type="text" placeholder="Lieu de départ" maxlength="100" required>
-        </label>
+        <div class="stop-field">
+            <label class="trip-field">
+                <img class="pin" src="assets/trajets/pin.png" alt="">
+                <span class="sr-only">Lieu de départ</span>
+                <input id="depart" name="depart" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="departure-stops" autocomplete="off" placeholder="Arrêt de départ" maxlength="100" required>
+            </label>
+            <ul id="departure-stops" class="stop-suggestions" role="listbox" aria-label="Suggestions de départ" hidden></ul>
+        </div>
         <button class="swap-button" type="button" aria-label="Inverser le départ et la destination"><img src="assets/trajets/swap.svg" alt=""></button>
-        <label class="trip-field">
-            <img class="pin" src="assets/trajets/pin.png" alt="">
-            <span class="sr-only">Destination</span>
-            <input id="arrivee" name="arrivee" type="text" placeholder="Destination" maxlength="100" required>
-        </label>
+        <div class="stop-field">
+            <label class="trip-field">
+                <img class="pin" src="assets/trajets/pin.png" alt="">
+                <span class="sr-only">Destination</span>
+                <input id="arrivee" name="arrivee" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destination-stops" autocomplete="off" placeholder="Arrêt de destination" maxlength="100" required>
+            </label>
+            <ul id="destination-stops" class="stop-suggestions" role="listbox" aria-label="Suggestions de destination" hidden></ul>
+        </div>
         <label class="trip-field date-field">
             <img src="assets/trajets/calendar.svg" alt="">
             <span class="sr-only">Date du trajet</span>
-            <input id="date-trajet" name="date" type="date"><span class="mobile-date-placeholder" aria-hidden="true">Date</span>
+            <input id="date-trajet" name="date" type="date" aria-describedby="trip-date-help"><span class="mobile-date-placeholder" aria-hidden="true">Date</span>
         </label>
         <button class="button button-amber add-trip" type="submit">Rechercher un trajet</button>
     </form>
+    <p class="trip-feedback" id="trip-date-help">Pour une date ultérieure, la recherche commence à 6 h (heure de Rennes).</p>
 
     <section class="programmes" aria-label="Trajets et historique">
         <div class="trip-tabs" role="tablist" aria-label="Mes trajets">
@@ -89,18 +96,29 @@
             <button type="button" role="tab" id="tab-history" aria-selected="false" aria-controls="panel-history" tabindex="-1">Historique des trajets</button>
         </div>
         <div class="trip-panel" id="panel-trips" role="tabpanel" aria-labelledby="tab-trips">
-            <h2 class="programmes-title">Vos trajets programmés</h2>
+            <h2 class="programmes-title">Itinéraires STAR</h2>
             <p id="trip-feedback" class="trip-feedback" role="status"></p>
-            <section id="trip-search-results" class="trip-search-results" aria-label="Résultats de recherche" hidden></section>
-        <article class="card trip-card" data-scheduled-trip>
+            <section id="star-passages" class="card trip-card trip-result" aria-labelledby="star-passages-title" hidden>
+                <h3 id="star-passages-title">Prochains passages STAR</h3>
+                <p id="star-passages-status" role="status"></p>
+                <ul></ul>
+            </section>
+            <p class="trip-feedback" id="star-feedback" role="status">Chargement du trajet STAR…</p>
+            <section id="trip-search-results" class="trip-search-results" aria-label="Résultats de recherche" tabindex="-1" hidden></section>
+            <nav id="trip-pagination" class="trip-pagination" aria-label="Pages des itinéraires" hidden>
+                <button class="button" type="button" data-page-step="-1" aria-controls="trip-search-results">Précédent</button>
+                <span role="status"></span>
+                <button class="button" type="button" data-page-step="1" aria-controls="trip-search-results">Suivant</button>
+            </nav>
+        <article class="card trip-card" data-scheduled-trip hidden>
             <div class="trip-heading">
                 <div class="trip-route">
                     <div class="transport-icons" aria-hidden="true"><img src="assets/trajets/bus.svg" alt=""><img src="assets/trajets/train.svg" alt=""></div>
-                    <p class="trip-place">Domicile<small data-demo="departure">—</small></p>
+                    <p class="trip-place">Départ<small data-demo="departure">—</small></p>
                     <img class="route-arrow" src="assets/trajets/route-arrow.svg" alt="">
-                    <p class="trip-place">Travail<small data-demo="destination">—</small></p>
+                    <p class="trip-place">Destination<small data-demo="destination">—</small></p>
                 </div>
-                <span class="favorite">Favori</span>
+                <span class="favorite">Exemple</span>
                 <button class="detail-button" type="button" data-details="trajet">Voir détail <img class="detail-arrow" src="assets/trajets/detail-arrow.svg" alt=""></button>
             </div>
             <div class="trip-body">
@@ -113,29 +131,27 @@
                         <span class="info-icon"><img src="assets/trajets/status-outline.svg" alt=""><img class="info-hand status-hand" src="assets/trajets/status-hand.svg" alt=""></span>
                         <p><span data-demo="status">—</span><br><span data-demo="service">—</span></p>
                     </div>
-                    <span class="carbon"><img src="assets/trajets/leaf.svg" alt=""><span data-demo="carbon">—</span></span>
                 </div>
-                <div class="trip-map" role="region" aria-label="Carte du trajet domicile-travail"><span class="map-message" role="status">Chargement de la carte…</span></div>
+                <div class="trip-map" role="region" aria-label="Carte du trajet STAR"><span class="map-message" role="status">Chargement de la carte…</span></div>
             </div>
         </article>
             <article class="card alert-card" id="plan-b">
                 <div class="alert-heading">
-                    <span class="alert-pill"><span data-demo="alertTitle">Alerte perturbation en cours</span></span>
-                    <p>PLAN B RECOMMANDÉ : <span data-demo="planService">—</span></p>
+                    <span class="alert-pill"><span data-demo="alertTitle">Infos trafic STAR</span></span>
+                    <p><span data-demo="alertDescription">Chargement des infos trafic…</span></p>
                 </div>
-                <div class="trip-route">
+                <a class="alternative-button" href="https://www.star.fr/se-deplacer/info-trafic">Toutes les infos trafic STAR</a>
+                <div class="trip-route" hidden>
                     <div class="transport-icons" aria-hidden="true"><img src="assets/trajets/bus-alert.svg" alt=""><img src="assets/trajets/train-alert.svg" alt=""></div>
-                    <p class="trip-place">Domicile<small data-demo="departure">—</small></p>
+                    <p class="trip-place">Départ<small data-demo="departure">—</small></p>
                     <img class="route-arrow" src="assets/trajets/route-arrow.svg" alt="">
-                    <p class="trip-place">Travail<small data-demo="destination">—</small></p>
+                    <p class="trip-place">Destination<small data-demo="destination">—</small></p>
                 </div>
-                <p class="delay-pill"><span data-demo="delay">—</span></p>
-                <div class="plan-row">
+                <div class="plan-row" hidden>
                     <div class="plan-info">
-                        <h3>Plan B disponible immédiatement : <span data-demo="planService">—</span></h3>
+                        <h3>Autre itinéraire : <span data-demo="planService">—</span></h3>
                         <div class="plan-details">
                             <span data-demo="planArrival">—</span>
-                            <span class="carbon"><img src="assets/trajets/leaf.svg" alt=""><span data-demo="planCarbon">—</span></span>
                             <strong data-demo="planDuration">—</strong>
                         </div>
                     </div>
@@ -145,49 +161,10 @@
                     </div>
                 </div>
             </article>
-        <article class="card trip-card leisure-card" data-scheduled-trip>
-            <h3 class="card-title">Loisirs / Activités</h3>
-            <div class="trip-heading">
-                <div class="trip-route">
-                    <div class="transport-icons" aria-hidden="true"><img src="assets/trajets/bus.svg" alt=""><img src="assets/trajets/train.svg" alt=""></div>
-                    <p class="trip-place">Domicile<small data-demo="departure">—</small></p>
-                    <img class="route-arrow" src="assets/trajets/route-arrow.svg" alt="">
-                    <p class="trip-place">Travail<small data-demo="destination">—</small></p>
-                </div>
-                <span class="favorite">Favori</span>
-                <button class="detail-button" type="button" data-details="trajet">Voir détail <img class="detail-arrow" src="assets/trajets/detail-arrow.svg" alt=""></button>
-            </div>
-            <div class="trip-body">
-                <div class="trip-info">
-                    <div class="departure-info">
-                        <span class="info-icon"><img src="assets/trajets/clock-circle.svg" alt=""><img class="info-hand" src="assets/trajets/clock-hand.svg" alt=""></span>
-                        <p><small>Prochain départ</small><span data-demo="countdown">—</span></p>
-                    </div>
-                    <div class="punctuality">
-                        <span class="info-icon"><img src="assets/trajets/status-outline.svg" alt=""><img class="info-hand status-hand" src="assets/trajets/status-hand.svg" alt=""></span>
-                        <p><span data-demo="status">—</span><br><span data-demo="service">—</span></p>
-                    </div>
-                    <span class="carbon"><img src="assets/trajets/leaf.svg" alt=""><span data-demo="carbon">—</span></span>
-                </div>
-                <div class="trip-map" role="region" aria-label="Carte du trajet loisirs"><span class="map-message" role="status">Chargement de la carte…</span></div>
-            </div>
-        </article>
         </div>
         <div class="trip-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
             <h2 class="programmes-title">Historique des trajets</h2>
             <p class="card empty-card">Aucun trajet terminé dans cette démonstration.</p>
-        </div>
-    </section>
-
-    <section class="monthly" aria-labelledby="monthly-title">
-        <h2 id="monthly-title">Votre bilan mensuel</h2>
-        <div class="card monthly-card">
-            <h3 class="card-title">Économies réalisées ce mois-ci</h3>
-            <dl class="monthly-metrics">
-                <div><dt>D’aides mobilisées</dt><dd data-demo="support">—</dd></div>
-                <div><dt data-demo="carbonEquivalent">—</dt><dd data-demo="monthlyCarbon">—</dd></div>
-                <div><dt>Avec succès</dt><dd data-demo="plans">—</dd></div>
-            </dl>
         </div>
     </section>
 
@@ -230,6 +207,9 @@
             <div class="trip-result-copy">
                 <p data-demo="description"></p>
                 <p><strong data-demo="duration"></strong> <span data-demo="date"></span></p>
+                <p data-demo="schedule"></p>
+                <p data-demo="boarding"></p>
+                <ul class="trip-alerts" hidden></ul>
             </div>
             <div class="trip-map" role="region" aria-label="Carte du trajet trouvé">
                 <span class="map-message" role="status">Chargement de la carte…</span>

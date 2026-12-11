@@ -9,9 +9,10 @@
 docker compose up -d --build
 docker compose ps
 docker compose logs --tail=100
+docker compose logs --tail=50 star-data routing
 curl -I http://127.0.0.1:8088/
 curl -fsS http://127.0.0.1:3008/api/health
-curl -fsS http://127.0.0.1:8088/api/demo
+curl -fsS 'http://127.0.0.1:8088/api/trajets?departure=Gares&destination=Beaulieu%20INSA'
 docker compose exec db sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
@@ -52,3 +53,21 @@ curl -fsS https://alea.bouchard-mehdi.fr/api/health
 Depuis le dossier du projet, lancer `git pull`, puis `docker compose up -d --build` et `docker compose logs --tail=50`.
 
 PostgreSQL conserve ses données dans le volume `postgres_data`. Le schéma initial est chargé lors de la création du volume. Au démarrage, NestJS applique les nouveaux fichiers numérotés de `bdd/migrations/`, y compris sur un volume existant. PostgreSQL est accessible sur le réseau Docker.
+
+## Actualiser les horaires STAR
+
+OpenTripPlanner fonctionne sur le réseau Docker et utilise un cache des fichiers GTFS et OpenStreetMap dans le volume `star_data`. Le premier import télécharge environ 330 Mo de voirie avant de la découper autour de Rennes. Par défaut, la JVM est configurée avec un tas de 2 Go. Réserver aussi de la mémoire pour la JVM hors tas, NestJS et PostgreSQL. `OTP_HEAP` permet d’ajuster le tas dans `.env`.
+
+Les départs estimés se mettent à jour via GTFS-RT. Pour renouveler les horaires théoriques, exécuter chaque jour après 2 h, heure de Rennes, depuis le dossier du projet. Le premier appel attend que le GTFS ait été téléchargé et contrôlé avant de redémarrer le calculateur.
+
+```sh
+docker compose run --rm star-data && docker compose restart routing
+```
+
+Pour automatiser l’actualisation, ajouter cette ligne à la crontab d’un compte autorisé à utiliser Docker. Adapter le chemin au dossier du clone. Sur un VPS en UTC ou en heure de Paris, 03 h 15 est après la publication quotidienne.
+
+```cron
+15 3 * * * cd /home/projects/alea && docker compose run --rm star-data && docker compose restart routing
+```
+
+Le calcul des trajets est brièvement indisponible pendant la reconstruction du graphe. Pour actualiser aussi la voirie, lancer `docker compose run --rm star-data --refresh-osm && docker compose restart routing`.

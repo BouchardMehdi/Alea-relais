@@ -1,0 +1,16 @@
+{
+    "updaters": [
+        {
+            "type": "stop-time-updater",
+            "feedId": "STAR",
+            "frequency": "30s",
+            "url": "https://proxy.transport.data.gouv.fr/resource/star-rennes-integration-gtfs-rt-trip-update"
+        },
+        {
+            "type": "real-time-alerts",
+            "feedId": "STAR",
+            "frequency": "60s",
+            "url": "https://proxy.transport.data.gouv.fr/resource/star-rennes-integration-gtfs-rt-alerts"
+        }
+    ]
+}

@@ -1,0 +1,8 @@
+{
+    "osm": [
+        { "source": "rennes.osm.pbf", "timeZone": "Europe/Paris" }
+    ],
+    "transitFeeds": [
+        { "type": "gtfs", "feedId": "STAR", "source": "star-gtfs.zip", "blockBasedInterlining": false }
+    ]
+}
