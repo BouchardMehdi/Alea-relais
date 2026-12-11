@@ -69,7 +69,7 @@
             <label class="trip-field">
                 <img class="pin" src="assets/trajets/pin.png" alt="">
                 <span class="sr-only">Lieu de départ</span>
-                <input id="depart" name="depart" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="departure-stops" autocomplete="off" placeholder="Arrêt de départ" maxlength="100" required>
+                <input id="depart" name="depart" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="departure-stops" aria-describedby="trip-place-help" autocomplete="off" placeholder="Lieu de départ" maxlength="160" required>
             </label>
             <ul id="departure-stops" class="stop-suggestions" role="listbox" aria-label="Suggestions de départ" hidden></ul>
         </div>
@@ -78,7 +78,7 @@
             <label class="trip-field">
                 <img class="pin" src="assets/trajets/pin.png" alt="">
                 <span class="sr-only">Destination</span>
-                <input id="arrivee" name="arrivee" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destination-stops" autocomplete="off" placeholder="Arrêt de destination" maxlength="100" required>
+                <input id="arrivee" name="arrivee" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destination-stops" aria-describedby="trip-place-help" autocomplete="off" placeholder="Destination" maxlength="160" required>
             </label>
             <ul id="destination-stops" class="stop-suggestions" role="listbox" aria-label="Suggestions de destination" hidden></ul>
         </div>
@@ -89,6 +89,7 @@
         </label>
         <button class="button button-amber add-trip" type="submit">Rechercher un trajet</button>
     </form>
+    <p class="trip-feedback" id="trip-place-help">Saisissez un arrêt STAR, une adresse ou un lieu-dit autour de Rennes.</p>
     <p class="trip-feedback" id="trip-date-help">Pour une date ultérieure, la recherche commence à 6 h (heure de Rennes).</p>
 
     <section class="programmes" aria-label="Trajets et historique">

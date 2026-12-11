@@ -2,6 +2,7 @@ const form = document.querySelector("#trajet-form");
 const departure = document.querySelector("#depart");
 const destination = document.querySelector("#arrivee");
 const date = document.querySelector("#date-trajet");
+const selectedPlaces = new Map();
 const tripFeedback = document.querySelector("#trip-feedback");
 const frenchDate = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" });
 
@@ -11,6 +12,9 @@ date.addEventListener("input", () => {
 
 document.querySelector(".swap-button").addEventListener("click", () => {
     [departure.value, destination.value] = [destination.value, departure.value];
+    const from = selectedPlaces.get(departure);
+    selectedPlaces.set(departure, selectedPlaces.get(destination));
+    selectedPlaces.set(destination, from);
 });
 
 const searchResults = document.querySelector("#trip-search-results");
@@ -118,19 +122,21 @@ form.addEventListener("submit", async (event) => {
     const showUpcoming = !requestedDate || requestedDate === todayInRennes.format(new Date());
     searchIsToday = showUpcoming;
     try {
-        const routes = await getDemoData("trajets", { departure: from, destination: to, date: requestedDate });
+        const routes = await getDemoData("trajets", {
+            departure: from, destination: to, date: requestedDate,
+            departurePoint: placeCoordinates(departure), destinationPoint: placeCoordinates(destination),
+        });
         foundRoutes = routes;
         renderSearchPage();
         updateExampleVisibility();
         tripFeedback.textContent = routes.length
             ? routes.length + (routes.length === 1 ? " itinéraire trouvé." : " itinéraires trouvés.")
             : "Aucun itinéraire STAR trouvé pour ces arrêts et cette date.";
-        if (showUpcoming) {
-            await showPassages(routes[0]?.departure ?? from);
+        if (showUpcoming && routes[0]?.departureStop) {
+            await showPassages(routes[0].departureStop);
         }
     } catch (error) {
         tripFeedback.textContent = error.message;
-        if (showUpcoming && error.cause !== 400) await showPassages(from);
     } finally {
         submit.disabled = false;
     }
@@ -215,13 +221,21 @@ dialog.addEventListener("close", () => {
 const normalizeStop = (value) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const stopNames = getDemoData("star/arrets")
-    .then((names) => names.map((name) => ({ name, key: normalizeStop(name) })))
+    .then((names) => names.map((name) => ({ name, key: normalizeStop(name), type: "Arrêt STAR" })))
     .catch(() => []);
 
-function setupStopSuggestions(input) {
+function placeCoordinates(input) {
+    const place = selectedPlaces.get(input);
+    return place?.name === input.value.trim() && place.lon !== undefined ? [place.lon, place.lat].join(",") : "";
+}
+
+function setupPlaceSuggestions(input) {
     const list = document.getElementById(input.getAttribute("aria-controls"));
     let stops = [];
+    let suggestions = [];
     let active = -1;
+    let timer;
+    let lookup;
 
     function setVisibility(open) {
         list.hidden = !open;
@@ -229,23 +243,19 @@ function setupStopSuggestions(input) {
         if (!open) input.removeAttribute("aria-activedescendant");
     }
 
-    function suggest() {
-        const query = normalizeStop(input.value);
-        const starts = [];
-        const contains = [];
-        if (query.length >= 2) {
-            for (const { name, key } of stops) {
-                if (key.startsWith(query)) starts.push(name);
-                else if (key.includes(query)) contains.push(name);
-                if (starts.length === 5) break;
-            }
-        }
-        const options = starts.concat(contains).slice(0, 5).map((name, index) => {
+    function render(places) {
+        suggestions = places;
+        const options = places.map(({ name, type }, index) => {
             const option = document.createElement("li");
             option.id = list.id + "-" + index;
+            option.dataset.index = index;
             option.setAttribute("role", "option");
             option.setAttribute("aria-selected", "false");
-            option.textContent = name;
+            const label = document.createElement("span");
+            label.textContent = name;
+            const category = document.createElement("small");
+            category.textContent = type;
+            option.append(label, " ", category);
             return option;
         });
         active = -1;
@@ -255,14 +265,56 @@ function setupStopSuggestions(input) {
         setVisibility(options.length > 0);
     }
 
-    function select(option) {
-        input.value = option.textContent;
+    function close() {
+        clearTimeout(timer);
+        lookup?.abort();
         setVisibility(false);
     }
 
-    input.addEventListener("input", suggest);
+    function suggest() {
+        close();
+        const value = input.value.trim();
+        const query = normalizeStop(value);
+        if (query.length < 2) {
+            render([]);
+            return;
+        }
+        const starts = stops.filter(({ key }) => key.startsWith(query));
+        const contains = stops.filter(({ key }) => !key.startsWith(query) && key.includes(query));
+        const local = starts.concat(contains).slice(0, 5);
+        render(local);
+        if (query.length < 3) return;
+
+        const request = new AbortController();
+        lookup = request;
+        timer = setTimeout(async () => {
+            try {
+                const places = await getDemoData("trajets/lieux", { q: value }, request.signal);
+                if (request.signal.aborted || document.activeElement !== input || active >= 0) return;
+                const geographic = places.filter(({ name }) => !local.some((stop) => normalizeStop(stop.name) === normalizeStop(name)));
+                if (geographic.length) render([
+                    ...local.slice(0, 2), ...geographic.slice(0, 3), ...local.slice(2), ...geographic.slice(3),
+                ].slice(0, 5));
+            } catch {
+                // STAR stops remain available when the geocoder fails.
+            }
+        }, 300);
+    }
+
+    function select(option) {
+        const place = suggestions[Number(option.dataset.index)];
+        input.value = place.name;
+        selectedPlaces.set(input, place);
+        close();
+    }
+
+    input.addEventListener("input", () => {
+        selectedPlaces.delete(input);
+        suggest();
+    });
     input.addEventListener("focus", suggest);
-    input.addEventListener("blur", () => setVisibility(false));
+    input.addEventListener("blur", close);
+    form.addEventListener("submit", close);
     input.addEventListener("keydown", (event) => {
         if (event.isComposing) return;
         const { key } = event;
@@ -282,7 +334,7 @@ function setupStopSuggestions(input) {
             select(list.children[active]);
         } else if (key === "Escape" && !list.hidden) {
             event.preventDefault();
-            setVisibility(false);
+            close();
         }
     });
 
@@ -298,8 +350,8 @@ function setupStopSuggestions(input) {
     });
 }
 
-setupStopSuggestions(departure);
-setupStopSuggestions(destination);
+setupPlaceSuggestions(departure);
+setupPlaceSuggestions(destination);
 
 const starFeedback = document.querySelector("#star-feedback");
 const scheduledTrip = document.querySelector("[data-scheduled-trip]");

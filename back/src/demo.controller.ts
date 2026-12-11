@@ -2,11 +2,12 @@ import { BadRequestException, Controller, Get, Query, ServiceUnavailableExceptio
 import { Database } from './database.js';
 import { DemoService } from './demo.service.js';
 import { StarService } from './star.service.js';
+import { geocode, selectedPoint } from './geocoding.js';
 
-function endpoint(value: unknown): string {
+function endpoint(value: unknown, maxLength = 100): string {
     if (value === undefined) return '';
-    if (typeof value !== 'string' || value.length > 100) {
-        throw new BadRequestException('Les lieux doivent contenir au maximum 100 caractères.');
+    if (typeof value !== 'string' || value.length > maxLength) {
+        throw new BadRequestException(`Les lieux doivent contenir au maximum ${maxLength} caractères.`);
     }
     return value.trim();
 }
@@ -47,8 +48,18 @@ export class DemoController {
         @Query('departure') departure: unknown,
         @Query('destination') destination: unknown,
         @Query('date') date: unknown,
+        @Query('departurePoint') departurePoint: unknown,
+        @Query('destinationPoint') destinationPoint: unknown,
     ) {
-        return this.star.search(endpoint(departure), endpoint(destination), validDate(date));
+        return this.star.search(endpoint(departure, 160), endpoint(destination, 160), validDate(date), {
+            departure: selectedPoint(departurePoint), destination: selectedPoint(destinationPoint),
+        });
+    }
+
+    @Get('trajets/lieux')
+    async places(@Query('q') query: unknown) {
+        const places = await geocode(endpoint(query, 160));
+        return places.slice(0, 5).map(({ name, type, lat, lon }) => ({ name, type, lat, lon }));
     }
 
     @Get('star/arrets')

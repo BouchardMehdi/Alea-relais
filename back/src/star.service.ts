@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import { geocode, type Coordinates } from './geocoding.js';
 
 type Point = [number, number];
 type Place = { name: string | null; lat: number; lon: number };
@@ -224,7 +225,29 @@ export class StarService {
         return { departures: departures.slice(0, 5), complete: bus.status === 'fulfilled' && metro.status === 'fulfilled' };
     }
 
-    async routes(departure: string, destination: string, date: string | null, longWindow = false) {
+    private async resolvePlace(input: string, coordinates?: Coordinates) {
+        if (coordinates) return { ...coordinates, name: input, stop: null };
+        const key = normalize(input);
+        const stops = await this.stops();
+        const exact = stops.get(stopAliases.get(key) ?? key);
+        if (exact) return { ...exact, stop: exact.name };
+        const matches = [...stops].filter(([name]) => key && name.includes(key));
+        if (matches.length === 1) return { ...matches[0][1], stop: matches[0][1].name };
+
+        const places = await geocode(input);
+        const addressKey = (name: string) => normalize(name).replace(/\b\d{5}\b/g, '').replace(/ +/g, ' ').trim();
+        const place = places.find(({ name }) => addressKey(name) === addressKey(input));
+        const [first, second] = places;
+        const number = /^\d+/.exec(input)?.[0];
+        const confident = first && first.score >= 0.8 && (!second || first.score - second.score >= 0.08)
+            && (!number || /^\d+/.exec(first.name)?.[0] === number);
+        if (place ?? confident) return { ...(place ?? first), stop: null };
+
+        throw new BadRequestException('Sélectionnez un arrêt, une adresse ou un lieu-dit dans les suggestions pour « ' + input + ' ».');
+    }
+
+    async routes(departure: string, destination: string, date: string | null, longWindow = false,
+        points: { departure?: Coordinates; destination?: Coordinates } = {}) {
         if (!departure || !destination) throw new BadRequestException('Renseignez le départ et la destination.');
         const now = new Date();
         const today = parisDate.format(now);
@@ -232,18 +255,11 @@ export class StarService {
         // Paris is UTC+1 or UTC+2 at 06:00, outside the daylight-saving transition hour.
         const future = date && date > today ? new Date(date + 'T05:00:00Z') : null;
         if (future && parisTime.format(future) === '07:00') future.setUTCHours(4);
-        const stops = await this.stops();
-        const find = (input: string) => {
-            const key = normalize(input);
-            const exact = stops.get(stopAliases.get(key) ?? key);
-            if (exact) return exact;
-            const matches = [...stops].filter(([name]) => key && name.includes(key));
-            if (matches.length === 1) return matches[0][1];
-            throw new BadRequestException('Sélectionnez un arrêt STAR dans les suggestions pour « ' + input + ' ».');
-        };
-        const start = find(departure);
-        const end = find(destination);
-        if (start === end) throw new BadRequestException('Choisissez deux arrêts différents.');
+        const [start, end] = await Promise.all([
+            this.resolvePlace(departure, points.departure),
+            this.resolvePlace(destination, points.destination),
+        ]);
+        if (start.lat === end.lat && start.lon === end.lon) throw new BadRequestException('Choisissez deux lieux différents.');
         const location = ({ name, lat, lon }: Place) => ({ label: name, location: { coordinate: { latitude: lat, longitude: lon } } });
         const { planConnection } = await this.otp<{ planConnection: { edges: { node: Itinerary }[] } }>(`
             query Trips($origin: PlanLabeledLocationInput!, $destination: PlanLabeledLocationInput!, $dateTime: PlanDateTimeInput!, $window: Duration!) {
@@ -265,7 +281,7 @@ export class StarService {
         });
         return planConnection.edges.map(({ node }) => node).filter(({ legs }) => legs.length)
             .sort((a, b) => a.endTime - b.endTime)
-            .map((itinerary) => presentRoute(itinerary, start.name, end.name));
+            .map((itinerary) => ({ ...presentRoute(itinerary, start.name, end.name), departureStop: start.stop }));
     }
 
     private alertRecords() {
@@ -291,9 +307,10 @@ export class StarService {
             .map((record) => ({ title: record.titre, description: record.description, line: record.nomcourtligne }));
     }
 
-    async search(departure: string, destination: string, date: string | null) {
+    async search(departure: string, destination: string, date: string | null,
+        points: { departure?: Coordinates; destination?: Coordinates }) {
         const [routes, alerts] = await Promise.all([
-            this.routes(departure, destination, date),
+            this.routes(departure, destination, date, false, points),
             (!date || date === parisDate.format(new Date())) ? this.alerts().catch(() => null) : null,
         ]);
         return routes.map((route) => ({ ...route, alerts: alerts?.filter((alert) => affects(alert, route.lines)) ?? [] }));

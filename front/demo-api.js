@@ -1,6 +1,6 @@
-async function getDemoData(path, filters = {}) {
+async function getDemoData(path, filters = {}, signal) {
     const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== ""));
-    const response = await fetch("/api/" + path + (query.size ? "?" + query : ""));
+    const response = await fetch("/api/" + path + (query.size ? "?" + query : ""), { signal });
     if (response.status === 400) {
         const { message } = await response.json();
         if (typeof message === "string") throw new Error(message, { cause: 400 });
