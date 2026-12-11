@@ -1,147 +1,179 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Aléa Relais vous aide à trouver une alternative en cas d'imprévu sur votre trajet.">
-  <title>Aléa Relais — Votre allié mobilité</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aléa Relais vous aide à trouver une alternative en cas d’imprévu sur votre trajet.">
+    <title>Aléa Relais — Votre allié mobilité</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="trajets.css">
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="script.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="navbar container">
-      <a class="brand" href="#" aria-label="Aléa Relais, accueil">Aléa Relais</a>
-
-      <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="primary-navigation">
-        <span></span><span></span><span></span>
-      </button>
-
-      <nav class="nav-links" id="primary-navigation" aria-label="Navigation principale">
-        <a href="trajets.html">Mes trajets</a>
-        <span class="nav-separator">|</span>
-        <a href="#solutions">Les plans B</a>
-        <span class="nav-separator">|</span>
-        <a href="covoiturages.html">Les covoiturages</a>
-        <span class="nav-separator">|</span>
-        <a href="#aides">Aides financières</a>
-        <span class="nav-separator">|</span>
-        <a href="#zones">Zones couvertes</a>
-      </nav>
-
-      <div class="nav-actions">
-        <a class="button button-outline button-small" href="#connexion">Connexion</a>
-        <a class="button button-yellow button-small" href="#inscription">Créer un compte</a>
-        <button class="menu-round" type="button" aria-label="Ouvrir les options">☰</button>
-      </div>
+<header class="site-header">
+    <div class="header-content">
+        <a class="brand" href="index.html" aria-label="Aléa Relais, accueil">logo</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+        <nav class="nav-links" id="primary-navigation" aria-label="Navigation principale">
+            <a href="trajets.html">Mes trajets</a>
+            <a href="#solutions">Les plans B</a>
+            <a href="covoiturages.html">Les covoiturages</a>
+            <a href="#aides">Aides financières</a>
+            <a href="#zones">Zones couvertes</a>
+        </nav>
+        <img class="nav-rule" src="assets/trajets/nav-rule.svg" alt="">
+        <div class="nav-actions">
+            <button type="button" class="button button-outline" data-details="connexion">Connexion</button>
+            <button type="button" class="button button-amber" data-details="compte">Créer un compte</button>
+        </div>
     </div>
-  </header>
+</header>
 
-  <main>
-    <section class="hero container" id="trajets">
-      <div class="hero-copy">
-        <p class="eyebrow">Un imprévu sur votre trajet en transports ?</p>
-        <h1>Aléa Relais</h1>
-        <p class="hero-subtitle">Votre allié mobilité</p>
-        <p class="hero-description">Soyez toujours informé et trouvez<br class="desktop-break"> la meilleure alternative en un instant.</p>
+<main>
+  <section class="home-hero" aria-labelledby="home-title">
+    <img class="hero-photo" src="assets/accueil/hero.jpg" alt="" fetchpriority="high">
+    <div class="home-container hero-content">
+      <p class="hero-eyebrow">Un imprévu sur votre trajet en transports ?<img src="assets/accueil/hero-line.svg" alt=""></p>
+      <h1 id="home-title">Aléa Relais</h1>
+      <p class="hero-subtitle">Votre allié mobilité</p>
+      <p class="hero-description">Soyez toujours informé et trouvez<br class="hero-break"> la meilleure alternative en un instant.</p>
+    </div>
+  </section>
+
+  <div class="home-container home-body">
+    <div class="home-dashboard">
+      <section class="card next-trip" id="trajets" aria-labelledby="next-trip-title">
+        <div class="next-route">
+          <img class="next-bus" src="assets/trajets/bus.svg" alt="">
+          <div class="next-route-copy">
+            <h2 id="next-trip-title">Votre prochain trajet</h2>
+            <dl class="next-stops">
+              <div><dt>Départ</dt><dd>Gare de Rennes</dd></div>
+              <div><dt>Destination</dt><dd>Campus Beaulieu</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="next-time">
+          <div class="next-countdown">
+            <span class="home-clock" aria-hidden="true"><img src="assets/accueil/clock-circle.svg" alt=""><img src="assets/accueil/clock-hands.svg" alt=""></span>
+            <div>
+              <p>Prévu dans</p>
+              <strong>12 min</strong>
+              <span class="next-hour">(17h42)</span>
+            </div>
+          </div>
+          <p class="next-carbon"><img src="assets/trajets/leaf.svg" alt="">28 g de CO₂ (85 % économisés)</p>
+        </div>
+        <p class="next-status"><strong>À l’heure</strong></p>
+        <div class="trip-map home-map" role="region" aria-label="Carte entre la Gare de Rennes et le campus de Beaulieu">
+          <span class="map-message" role="status">Chargement de la carte…</span>
+        </div>
+      </section>
+
+      <section class="card home-alert" id="solutions" aria-labelledby="home-alert-title">
+        <div class="home-alert-intro">
+          <div class="alert-picture" aria-hidden="true"><img src="assets/accueil/alert-bus.svg" alt=""><img src="assets/accueil/alert-mark.svg" alt=""></div>
+          <div>
+            <p>Une perturbation ou une suppression sur votre ligne ?</p>
+            <p>Découvrez immédiatement un itinéraire alternatif en transports, marche, vélo ou covoiturage relais.</p>
+          </div>
+        </div>
+        <div class="home-alert-plan">
+          <h2 id="home-alert-title">Alerte perturbation en cours</h2>
+          <p>Alternative disponible :<br><strong>Ligne C2 + Ligne B (24 min)</strong></p>
+        </div>
+        <div class="home-alert-actions">
+          <button type="button" class="button button-amber home-arrow-button" id="home-plan-button" aria-pressed="false">
+            <span>Activer le plan B</span> <img src="assets/trajets/plan-arrow.svg" alt="">
+          </button>
+          <a class="other-route" href="trajets.html#plan-b">Voir un autre itinéraire alternatif</a>
+        </div>
+      </section>
+
+      <section class="card home-prepare" aria-labelledby="home-prepare-title">
+        <div class="prepare-picture"><img src="assets/trajets/calendar.svg" alt=""></div>
+        <div>
+          <h2 id="home-prepare-title">Préparez vos prochains trajets</h2>
+          <p>Enregistrez vos trajets et recevez des alertes personnalisées avant le départ.</p>
+        </div>
+        <a class="button button-amber home-arrow-button" href="trajets.html#trajet-form">Ajouter un trajet <img src="assets/trajets/plan-arrow.svg" alt=""></a>
+      </section>
+    </div>
+
+    <section class="home-features" aria-labelledby="home-features-title">
+      <div class="features-title">
+        <img src="assets/accueil/heading-line.svg" alt="">
+        <h2 id="home-features-title">Nos fonctionnalités</h2>
+        <img src="assets/accueil/heading-line.svg" alt="">
       </div>
-
-      <form class="journey-search" id="journey-form">
-        <label class="sr-only" for="journey">Votre trajet ou votre ligne</label>
-        <input id="journey" name="journey" type="text" placeholder="Saisissez votre trajet, votre ligne ou votre destination..." required>
-        <button class="button button-coral search-button" type="submit">Trouver une alternative</button>
-        <a class="button button-soft" href="#solutions">Découvrir les solutions</a>
-        <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
-      </form>
-    </section>
-
-    <section class="features-section container" id="solutions">
-      <div class="section-heading">
-        <span></span>
-        <h2>Nos fonctionnalités</h2>
-        <span></span>
-      </div>
-
-      <div class="feature-grid">
-        <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true">⌖</div>
-          <h3>Mes trajets</h3>
-          <p>Retrouvez les informations utiles pour organiser vos déplacements.</p>
+      <div class="home-feature-grid">
+        <article class="card home-feature" id="alertes">
+          <div class="feature-picture"><img src="assets/accueil/notification.svg" alt=""></div>
+          <h3>Alertes en temps réel</h3>
+          <p>Soyez prévenu immédiatement en cas de retard ou de suppression</p>
         </article>
-        <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true">↗</div>
-          <h3>Les plans B</h3>
-          <p>Explorez des alternatives lorsque votre trajet ne se déroule pas comme prévu.</p>
+        <article class="card home-feature">
+          <div class="feature-picture"><img src="assets/accueil/alternatives.svg" alt=""></div>
+          <h3>Plan B automatique</h3>
+          <p>Découvrez une alternative (bus, métro, vélo, marche et covoiturage relais)</p>
         </article>
-        <article class="feature-card" id="covoiturage">
-          <div class="feature-icon" aria-hidden="true">⇄</div>
-          <h3>Covoiturage</h3>
-          <p>Découvrez d'autres possibilités pour rejoindre votre destination.</p>
+        <article class="card home-feature">
+          <div class="feature-picture"><img src="assets/accueil/frequent-trips.svg" alt=""></div>
+          <h3>Trajets habituels</h3>
+          <p>Enregistrez vos trajets du quotidien pour être alerté plus vite.</p>
         </article>
-        <article class="feature-card" id="aides">
-          <div class="feature-icon" aria-hidden="true">€</div>
+        <article class="card home-feature">
+          <div class="feature-picture"><img src="assets/accueil/compare.svg" alt=""></div>
+          <h3>Comparez vos itinéraires</h3>
+          <p>Choisissez la meilleure option selon la durée et le coût.</p>
+        </article>
+        <article class="card home-feature" id="zones">
+          <div class="feature-picture"><img src="assets/trajets/pin.png" alt=""></div>
+          <h3>Transports à proximité</h3>
+          <p>Trouvez facilement les arrêts et lignes autour de vous.</p>
+        </article>
+        <article class="card home-feature" id="aides">
+          <div class="feature-picture"><img src="assets/accueil/funding.svg" alt=""></div>
           <h3>Aides financières</h3>
-          <p>Informez-vous sur les dispositifs qui peuvent réduire vos frais de transport.</p>
-        </article>
-        <article class="feature-card" id="zones">
-          <div class="feature-icon" aria-hidden="true">◎</div>
-          <h3>Zones couvertes</h3>
-          <p>Identifiez les solutions disponibles près de chez vous.</p>
-        </article>
-        <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true">◷</div>
-          <h3>Infos & alertes</h3>
-          <p>Anticipez les perturbations et adaptez votre itinéraire plus facilement.</p>
+          <p>Découvrez les aides disponibles pour vos trajets.</p>
         </article>
       </div>
     </section>
 
-    <section class="wide-panel container" id="apropos">
-      <div class="panel-copy">
-        <p class="eyebrow">Une mobilité plus sereine</p>
-        <h2>Un imprévu ne devrait pas bloquer votre journée.</h2>
-        <p>Aléa Relais rassemble des pistes et des informations pour vous aider à rebondir lorsque votre trajet habituel est perturbé.</p>
-        <a class="text-link" href="#inscription">En savoir plus <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="panel-visual" aria-hidden="true">
-        <div class="route-line"></div>
-        <div class="route-point point-one"></div>
-        <div class="route-point point-two"></div>
-        <div class="route-point point-three"></div>
-        <div class="route-tag">Votre itinéraire, autrement</div>
-      </div>
+    <section class="card home-notifications" aria-labelledby="home-notifications-title">
+      <h2 id="home-notifications-title">Restez informé<br>où que vous soyez !</h2>
+      <p>Recevez une alerte avant le départ sur votre trajet habituel et ne soyez plus pris au dépourvu.</p>
+      <button type="button" class="button button-amber" data-details="notifications">Activer les notifications</button>
     </section>
+  </div>
+</main>
 
-    <section class="bottom-panel container">
-      <div class="bottom-panel-content">
-        <p class="eyebrow">Aléa Relais — votre allié mobilité</p>
-        <h2>Gardez toujours une longueur d'avance.</h2>
-        <p>Préparez vos déplacements et découvrez de nouvelles alternatives, même lorsque l'imprévu s'invite sur votre parcours.</p>
-        <a class="button button-coral" href="#inscription">Rejoindre Aléa Relais</a>
-      </div>
-      <div class="bottom-decoration" aria-hidden="true">
-        <div class="decoration-circle"></div>
-        <div class="decoration-circle decoration-circle-small"></div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer" id="inscription">
-    <div class="container footer-inner">
-      <a class="brand" href="#">Aléa Relais</a>
-      <p>Aléa Relais — Votre allié mobilité.</p>
-      <div class="footer-links">
-        <a href="#apropos">À propos</a>
-        <a href="#solutions">Fonctionnalités</a>
-        <a href="#connexion">Connexion</a>
-      </div>
-      <small>© <span id="current-year"></span> Aléa Relais. Tous droits réservés.</small>
+<footer class="site-footer">
+    <div class="footer-content">
+        <a class="brand" href="index.html" aria-label="Aléa Relais, accueil">logo</a>
+        <nav class="footer-nav" aria-label="Navigation du pied de page">
+            <a href="trajets.html">Mes trajets</a>
+            <a href="#solutions">Les plans B</a>
+            <a href="covoiturages.html">Les covoiturages</a>
+            <a href="#aides">Aides financières</a>
+            <a href="#zones">Zones couvertes</a>
+        </nav>
+        <img class="nav-rule" src="assets/trajets/nav-rule.svg" alt="">
     </div>
-  </footer>
+</footer>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog class="details-dialog" id="home-dialog" aria-labelledby="home-dialog-title">
+  <h2 id="home-dialog-title"></h2>
+  <p id="home-dialog-description"></p>
+  <form method="dialog"><button class="button button-amber">Fermer</button></form>
+</dialog>
 </body>
 </html>
