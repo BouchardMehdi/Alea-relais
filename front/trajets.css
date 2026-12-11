@@ -259,6 +259,33 @@ button { cursor: pointer; }
 }
 .trip-map .leaflet-control-zoom a { width: 24px; height: 24px; line-height: 24px; }
 
+.trip-map:is(:fullscreen, .map-expanded) {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+}
+body:has(.trip-map.map-expanded) { overflow: hidden; }
+
+.trip-map .map-view-controls { display: flex; margin-top: 5px; }
+.map-view-controls button {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    background: white;
+    color: #172522;
+    font: 700 17px/1 system-ui, sans-serif;
+}
+.map-view-controls button + button { border-left: 1px solid #ccc; }
+.map-view-controls button:hover, .map-view-controls button:focus-visible { background: #e8f1ee; }
+
 .leaflet-top.leaflet-right .map-route-legend {
     display: flex;
     flex-wrap: wrap;

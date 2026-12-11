@@ -153,7 +153,21 @@
 .home-feature h3 { margin-top: 3px; font-size: clamp(18px, 1.8vw, 23px); }
 .home-feature p { max-width: 34ch; margin: 6px auto 0; font-size: 13px; }
 
-.home-notifications { min-height: 284px; margin: 86px 18px 0; padding: 37px 43px; }
+.home-notifications {
+    position: relative;
+    min-height: clamp(284px, 26vw, 375px);
+    margin: 86px 18px 0;
+    padding: 37px 43px;
+}
+.home-notifications-copy { max-width: 53%; }
+.home-notifications-art {
+    position: absolute;
+    right: 5.5%;
+    bottom: 0;
+    display: block;
+    width: clamp(258px, 31vw, 438px);
+    height: auto;
+}
 .home-notifications h2 { font: 700 clamp(28px, 3.2vw, 42px)/1.14 var(--display); }
 .home-notifications p { max-width: 46ch; margin-top: 12px; font-size: 17px; }
 .home-notifications .button { min-width: min(100%, 300px); margin-top: 27px; }
@@ -190,6 +204,8 @@
     .home-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .home-feature { padding-inline: 9px; }
     .home-notifications { min-height: 0; margin: 40px 0 0; padding: 24px; }
+    .home-notifications-copy { max-width: none; }
+    .home-notifications-art { position: static; width: min(100%, 300px); margin: 10px auto -24px; }
 }
 
 @media (max-width: 370px) {

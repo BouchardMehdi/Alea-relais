@@ -8,7 +8,7 @@ function createDemoTripMap(container, route) {
         return { refresh() {}, remove() {}, setRoute: setLabel };
     }
 
-    const map = L.map(container, { scrollWheelZoom: false, minZoom: 10, maxZoom: 19, zoomSnap: 0.5 });
+    const map = L.map(container, { scrollWheelZoom: true, minZoom: 10, maxZoom: 19, zoomSnap: 0.5 });
     const layers = L.featureGroup().addTo(map);
     const legend = L.control({ position: "topright" });
     const list = L.DomUtil.create("ul", "map-route-legend");
@@ -76,5 +76,86 @@ function createDemoTripMap(container, route) {
     });
     tiles.addTo(map);
 
-    return { setRoute, refresh: () => { map.invalidateSize(); fitRoute(); }, remove: () => map.remove() };
+    function refresh() {
+        map.invalidateSize({ pan: false });
+        fitRoute();
+    }
+
+    addTripMapControls(L, map, container, refresh);
+    return { setRoute, refresh, remove: () => map.remove() };
+}
+
+function addTripMapControls(L, map, container, recenter) {
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+    let expanded = false;
+
+    const actions = L.control({ position: "topleft" });
+    actions.onAdd = () => {
+        const bar = L.DomUtil.create("div", "leaflet-bar map-view-controls");
+        const addButton = (symbol, label) => {
+            const button = L.DomUtil.create("button", "", bar);
+            button.type = "button";
+            setButton(button, symbol, label);
+            return button;
+        };
+        const frame = addButton("⌖", "Voir le trajet entier");
+        const fullscreen = addButton("⛶", "Afficher la carte en plein écran");
+        L.DomEvent.disableClickPropagation(bar);
+        L.DomEvent.disableScrollPropagation(bar);
+
+        function syncFullscreen() {
+            const active = document.fullscreenElement === container || container.classList.contains("map-expanded");
+            if (expanded === active) return;
+            expanded = active;
+            setButton(fullscreen, active ? "×" : "⛶",
+                active ? "Quitter le plein écran" : "Afficher la carte en plein écran");
+            requestAnimationFrame(() => { if (!options.signal.aborted) recenter(); });
+        }
+
+        fullscreen.addEventListener("click", async () => {
+            if (document.fullscreenElement === container) {
+                await document.exitFullscreen();
+                return;
+            }
+            if (container.classList.contains("map-expanded")) {
+                container.classList.remove("map-expanded");
+                syncFullscreen();
+                return;
+            }
+            if (document.fullscreenEnabled && container.requestFullscreen) {
+                try {
+                    await container.requestFullscreen();
+                    return;
+                } catch {
+                    if (options.signal.aborted) return;
+                }
+            }
+            container.classList.add("map-expanded");
+            syncFullscreen();
+        }, options);
+
+        frame.addEventListener("click", recenter, options);
+        document.addEventListener("fullscreenchange", syncFullscreen, options);
+        document.addEventListener("keydown", (event) => {
+            if (event.key !== "Escape" || !container.classList.contains("map-expanded")) return;
+            event.preventDefault();
+            event.stopPropagation();
+            container.classList.remove("map-expanded");
+            syncFullscreen();
+            fullscreen.focus();
+        }, { ...options, capture: true });
+        return bar;
+    };
+    actions.addTo(map);
+    map.once("unload", () => {
+        listeners.abort();
+        container.classList.remove("map-expanded");
+    });
+
+    function setButton(button, symbol, label) {
+        button.textContent = symbol;
+        button.title = label;
+        button.setAttribute("aria-label", label);
+    }
 }
