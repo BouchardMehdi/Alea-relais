@@ -544,6 +544,10 @@ body:has(.trip-map.map-expanded) { overflow: hidden; }
 }
 
 .trip-search-results { display: grid; gap: 12px; margin-bottom: 20px; }
+#star-passages { margin-bottom: 12px; }
+#star-passages p { margin-top: 6px; }
+#star-passages ul, .trip-alerts { margin: 8px 0 0; padding-left: 20px; }
+#star-passages li + li, .trip-alerts li + li { margin-top: 4px; }
 .trip-result-copy { align-self: center; }
 .trip-result-copy p + p { margin-top: 8px; }
 .dialog-route-map { width: 100%; height: 170px; margin-bottom: 16px; }

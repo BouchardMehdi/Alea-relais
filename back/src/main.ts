@@ -5,10 +5,11 @@ import { ExpressAdapter } from '@nestjs/platform-express';
 import { Database } from './database.js';
 import { DemoController } from './demo.controller.js';
 import { DemoService } from './demo.service.js';
+import { StarService } from './star.service.js';
 
 @Module({
     controllers: [DemoController],
-    providers: [Database, DemoService],
+    providers: [Database, DemoService, StarService],
 })
 class AppModule {}
 

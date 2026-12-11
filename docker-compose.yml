@@ -17,6 +17,7 @@ services:
       PGDATABASE: ${POSTGRES_DB:-alea_relais}
       PGUSER: ${POSTGRES_USER:-alea_relais}
       PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      OTP_URL: http://routing:8080
     ports:
       - "127.0.0.1:${BACK_PORT:-3008}:3000"
     volumes:
@@ -29,6 +30,25 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
+    restart: unless-stopped
+
+  star-data:
+    build: ./routing
+    volumes:
+      - star_data:/data
+
+  routing:
+    image: docker.io/opentripplanner/opentripplanner:2.9.0
+    command: ["--build", "--serve"]
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx${OTP_HEAP:-2g}
+    volumes:
+      - star_data:/var/opentripplanner
+      - ./routing/build-config.json:/var/opentripplanner/build-config.json:ro
+      - ./routing/router-config.json:/var/opentripplanner/router-config.json:ro
+    depends_on:
+      star-data:
+        condition: service_completed_successfully
     restart: unless-stopped
 
   db:
@@ -49,3 +69,4 @@ services:
 
 volumes:
   postgres_data:
+  star_data:

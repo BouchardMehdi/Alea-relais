@@ -16,6 +16,31 @@ document.querySelector(".swap-button").addEventListener("click", () => {
 const searchResults = document.querySelector("#trip-search-results");
 const tripTemplate = document.querySelector("#trip-result-template");
 const searchMaps = [];
+const passages = document.querySelector("#star-passages");
+const passageList = passages.querySelector("ul");
+const passageStatus = passages.querySelector("#star-passages-status");
+const todayInRennes = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit",
+});
+
+async function showPassages(stop) {
+    passages.hidden = false;
+    passageList.replaceChildren();
+    passageStatus.textContent = "Chargement des prochains passages à " + stop + "…";
+    try {
+        const { departures, complete } = await getDemoData("star/passages", { stop });
+        for (const { line, mode, destination, time, realtime } of departures) {
+            const item = document.createElement("li");
+            item.textContent = mode + " " + line + " vers " + destination + " · " + time + " · " + (realtime ? "Temps réel" : "Horaire prévu");
+            passageList.append(item);
+        }
+        passageStatus.textContent = departures.length
+            ? "À l’arrêt " + stop + (complete ? "" : " · Certains horaires sont indisponibles")
+            : (complete ? "Aucun prochain passage publié pour " + stop + "." : "Certains horaires sont indisponibles pour " + stop + ".");
+    } catch {
+        passageStatus.textContent = "Prochains passages momentanément indisponibles.";
+    }
+}
 
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -31,13 +56,15 @@ form.addEventListener("submit", async (event) => {
     const submit = form.querySelector('button[type="submit"]');
     if (submit.disabled) return;
     submit.disabled = true;
-    tripFeedback.textContent = "Recherche des itinéraires de démonstration…";
+    tripFeedback.textContent = "Recherche des itinéraires STAR…";
     for (const map of searchMaps.splice(0)) map.remove();
     searchResults.replaceChildren();
     searchResults.hidden = true;
+    passages.hidden = true;
 
+    const requestedDate = date.value;
+    const showUpcoming = !requestedDate || requestedDate === todayInRennes.format(new Date());
     try {
-        const requestedDate = date.value;
         const routes = await getDemoData("trajets", { departure: from, destination: to, date: requestedDate });
         searchResults.hidden = routes.length === 0;
         for (const route of routes) {
@@ -46,22 +73,35 @@ form.addEventListener("submit", async (event) => {
                 ...route,
                 duration: route.durationMinutes + " min",
                 date: route.date ? " · Date choisie : " + frenchDate.format(new Date(route.date + "T00:00:00Z")) : "",
+                schedule: route.departureTime + " → " + route.arrivalTime,
+                boarding: route.firstTransitTime ? route.status + " à " + route.firstTransitTime : "",
             });
+            const alerts = result.querySelector(".trip-alerts");
+            for (const alert of route.alerts) {
+                const item = document.createElement("li");
+                item.textContent = trafficSummary(alert, true, route);
+                alerts.append(item);
+            }
+            alerts.hidden = alerts.childElementCount === 0;
             searchResults.append(result);
             searchMaps.push(createDemoTripMap(result.querySelector(".trip-map"), route));
         }
         tripFeedback.textContent = routes.length
             ? routes.length + (routes.length === 1 ? " itinéraire trouvé." : " itinéraires trouvés.")
-            : "Aucun itinéraire de démonstration pour ces lieux. Essayez Gare de Rennes → Campus Beaulieu.";
-    } catch {
-        tripFeedback.textContent = "La recherche est momentanément indisponible.";
+            : "Aucun itinéraire STAR trouvé pour ces arrêts et cette date.";
+        if (showUpcoming) {
+            await showPassages(routes[0]?.departure ?? from);
+        }
+    } catch (error) {
+        tripFeedback.textContent = error.message;
+        if (showUpcoming && error.cause !== 400) await showPassages(from);
     } finally {
         submit.disabled = false;
     }
 });
 
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-const maps = [];
+let dashboardMap;
 
 function selectTab(selected) {
     for (const tab of tabs) {
@@ -71,7 +111,7 @@ function selectTab(selected) {
         document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
     }
     if (selected === tabs[0]) {
-        requestAnimationFrame(() => [...maps, ...searchMaps].forEach((map) => map.refresh()));
+        requestAnimationFrame(() => [dashboardMap, ...searchMaps].forEach((map) => map?.refresh()));
     }
 }
 
@@ -115,8 +155,8 @@ for (const button of document.querySelectorAll("[data-details]")) {
         const type = button.dataset.details;
         const route = type === "plan" ? dashboard?.alternativeRoute : type === "trajet" ? dashboard?.route : undefined;
         const [title, description] = route
-            ? [route.name, route.description + " Durée de démonstration : " + route.durationMinutes + " min."]
-            : examples[type] ?? ["Itinéraire", "Les données de démonstration sont indisponibles."];
+            ? [route.name, route.description + " Durée : " + route.durationMinutes + " min."]
+            : examples[type] ?? ["Itinéraire", "Les données STAR sont indisponibles."];
         dialog.querySelector("#details-title").textContent = title;
         dialog.querySelector("#details-description").textContent = description;
         dialogMapContainer.hidden = !route;
@@ -136,49 +176,71 @@ dialog.addEventListener("close", () => {
     dialogMapContainer.hidden = true;
 });
 
+const stopList = document.querySelector("#star-stops");
+getDemoData("star/arrets").then((names) => {
+    stopList.replaceChildren(...names.map((name) => {
+        const option = document.createElement("option");
+        option.value = name;
+        return option;
+    }));
+}).catch(() => {
+    // The form still accepts a stop's name when suggestions are unavailable.
+});
+
+const starFeedback = document.querySelector("#star-feedback");
+const scheduledTrip = document.querySelector("[data-scheduled-trip]");
+const planCard = document.querySelector("#plan-b");
+
 function showDashboard(data) {
     dashboard = data;
-    const { route, alternativeRoute, nextTrip, alert, monthly } = data;
-    const scheduledTrips = Array.from(document.querySelectorAll("[data-scheduled-trip]"));
-    const baseTrip = {
-        departure: "(" + route.departure + ")",
-        destination: "(" + route.destination + ")",
-        countdown: "Dans " + nextTrip.minutesUntilDeparture + " min (à " + nextTrip.departureTime + ")",
-        status: nextTrip.status,
-        service: nextTrip.service,
-        carbon: nextTrip.carbon,
-    };
+    const { route, alternativeRoute, alert, alertsAvailable } = data;
+    fillDemoFields(planCard, {
+        alertTitle: alert?.title ?? "Infos trafic STAR",
+        alertDescription: trafficSummary(alert, alertsAvailable, route),
+    });
 
-    for (const trip of scheduledTrips) {
-        fillDemoFields(trip, baseTrip);
-        maps.push(createDemoTripMap(trip.querySelector(".trip-map"), route));
+    if (!route) {
+        starFeedback.textContent = "Aucun itinéraire trouvé pour le prochain départ.";
+        return;
     }
-    fillDemoFields(document.querySelector("#plan-b"), {
-        departure: baseTrip.departure,
-        destination: baseTrip.destination,
-        alertTitle: alert.title.toUpperCase(),
-        delay: alert.delay,
-        planService: alert.planService,
-        planArrival: "AVANTAGE : Arrivée à " + alert.arrivalTime + " (+" + alert.arrivalDelay + " min)",
-        planCarbon: alert.carbon,
+
+    function showRoute(selected, active) {
+        fillDemoFields(scheduledTrip, {
+            departure: selected.departure,
+            destination: selected.destination,
+            countdown: active ? "Arrivée à " + selected.arrivalTime : (selected.firstTransitTime ?? selected.departureTime),
+            status: selected.status,
+            service: selected.service,
+        });
+    }
+
+    starFeedback.hidden = true;
+    scheduledTrip.hidden = false;
+    showRoute(route, false);
+    dashboardMap = createDemoTripMap(scheduledTrip.querySelector(".trip-map"), route);
+    if (!alternativeRoute) return;
+
+    fillDemoFields(planCard, {
+        departure: route.departure,
+        destination: route.destination,
+        planService: alternativeRoute.service,
+        planArrival: "Arrivée à " + alternativeRoute.arrivalTime,
         planDuration: alternativeRoute.durationMinutes + " min",
     });
-    fillDemoFields(document.querySelector(".monthly"), { ...monthly, monthlyCarbon: monthly.carbon });
-
+    planCard.querySelector(".trip-route").hidden = false;
+    planCard.querySelector(".plan-row").hidden = false;
     activatePlan.disabled = false;
     activatePlan.addEventListener("click", () => {
         const active = activatePlan.getAttribute("aria-pressed") !== "true";
         activatePlan.setAttribute("aria-pressed", String(active));
         activatePlan.firstChild.textContent = active ? "Plan B activé " : "Activer le plan B ";
-        maps[0].setRoute(active ? alternativeRoute : route);
-        fillDemoFields(scheduledTrips[0], active
-            ? { ...baseTrip, countdown: "Arrivée prévue à " + alert.arrivalTime, status: "Plan B", service: alert.planService, carbon: alert.carbon }
-            : baseTrip);
+        const selected = active ? alternativeRoute : route;
+        showRoute(selected, active);
+        dashboardMap.setRoute(selected);
     });
 }
 
-getDemoData("demo").then(showDashboard).catch(() => {
-    for (const message of document.querySelectorAll("[data-scheduled-trip] .map-message")) {
-        message.textContent = "Données de démonstration indisponibles.";
-    }
+getDemoData("star/dashboard").then(showDashboard).catch(() => {
+    starFeedback.textContent = "Calcul des itinéraires STAR momentanément indisponible.";
+    fillDemoFields(planCard, { alertDescription: "Infos trafic du trajet indisponibles." });
 });

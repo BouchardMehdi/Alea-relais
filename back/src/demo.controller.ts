@@ -1,6 +1,7 @@
 import { BadRequestException, Controller, Get, Query, ServiceUnavailableException } from '@nestjs/common';
 import { Database } from './database.js';
 import { DemoService } from './demo.service.js';
+import { StarService } from './star.service.js';
 
 function endpoint(value: unknown): string {
     if (value === undefined) return '';
@@ -24,7 +25,7 @@ function validDate(value: unknown): string | null {
 
 @Controller()
 export class DemoController {
-    constructor(private readonly demo: DemoService, private readonly database: Database) {}
+    constructor(private readonly demo: DemoService, private readonly database: Database, private readonly star: StarService) {}
 
     @Get('health')
     async health() {
@@ -47,7 +48,27 @@ export class DemoController {
         @Query('destination') destination: unknown,
         @Query('date') date: unknown,
     ) {
-        return this.demo.routes(endpoint(departure), endpoint(destination), validDate(date));
+        return this.star.search(endpoint(departure), endpoint(destination), validDate(date));
+    }
+
+    @Get('star/arrets')
+    stops() {
+        return this.star.stopNames();
+    }
+
+    @Get('star/dashboard')
+    starDashboard() {
+        return this.star.dashboard();
+    }
+
+    @Get('star/alertes')
+    alerts() {
+        return this.star.alerts();
+    }
+
+    @Get('star/passages')
+    departures(@Query('stop') stop: unknown) {
+        return this.star.departures(endpoint(stop));
     }
 
     @Get('covoiturages')

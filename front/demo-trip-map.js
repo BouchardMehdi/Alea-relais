@@ -12,7 +12,7 @@ function createDemoTripMap(container, route) {
     const layers = L.featureGroup().addTo(map);
     const legend = L.control({ position: "topright" });
     const list = L.DomUtil.create("ul", "map-route-legend");
-    list.setAttribute("aria-label", "Étapes de l’itinéraire de démonstration");
+    list.setAttribute("aria-label", "Étapes de l’itinéraire");
     legend.onAdd = () => list;
     legend.addTo(map);
     map.attributionControl.addAttribution('<a href="https://data.explore.star.fr/">STAR</a> (ODbL)');

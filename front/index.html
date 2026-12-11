@@ -69,7 +69,7 @@
         <div class="next-route">
           <img class="next-bus" src="assets/trajets/bus.svg" alt="">
           <div class="next-route-copy">
-            <h2 id="next-trip-title">Votre prochain trajet</h2>
+            <h2 id="next-trip-title">Prochain départ STAR</h2>
             <dl class="next-stops">
               <div><dt>Départ</dt><dd data-demo="departure">—</dd></div>
               <div><dt>Destination</dt><dd data-demo="destination">—</dd></div>
@@ -85,7 +85,6 @@
               <span class="next-hour" data-demo="time"></span>
             </div>
           </div>
-          <p class="next-carbon"><img src="assets/trajets/leaf.svg" alt=""><span data-demo="carbon">—</span></p>
         </div>
         <p class="next-status"><strong data-demo="status">—</strong></p>
         <div class="trip-map home-map" role="region" aria-label="Carte du prochain trajet">
@@ -102,14 +101,16 @@
           </div>
         </div>
         <div class="home-alert-plan">
-          <h2 id="home-alert-title" data-demo="alertTitle">Alerte perturbation en cours</h2>
-          <p>Alternative disponible :<br><strong data-demo="planSummary">—</strong></p>
+          <h2 id="home-alert-title" data-demo="alertTitle">Infos trafic STAR</h2>
+          <p data-demo="alertDescription">Chargement des infos trafic…</p>
+          <p data-demo="planSummary"></p>
+          <a class="other-route" href="https://www.star.fr/se-deplacer/info-trafic">Toutes les infos trafic STAR</a>
         </div>
         <div class="home-alert-actions">
           <button type="button" class="button button-amber home-arrow-button" id="home-plan-button" aria-pressed="false" disabled>
             <span>Activer le plan B</span> <img src="assets/trajets/plan-arrow.svg" alt="">
           </button>
-          <a class="other-route" href="trajets.html#plan-b">Voir un autre itinéraire alternatif</a>
+          <a class="other-route" href="trajets.html#trajet-form">Rechercher un autre trajet</a>
         </div>
       </section>
 
