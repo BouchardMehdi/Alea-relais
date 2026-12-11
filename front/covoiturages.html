@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Trouvez ou proposez un covoiturage autour de Rennes avec Aléa Relais.">
+    <title>Les covoiturages — Aléa Relais</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="trajets.css">
+    <link rel="stylesheet" href="covoiturages.css">
+    <script defer src="covoiturages.js"></script>
+</head>
+<body>
+<header class="site-header">
+    <div class="header-content">
+        <a class="brand" href="index.html" aria-label="Aléa Relais, accueil">logo</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+        <nav class="nav-links" id="primary-navigation" aria-label="Navigation principale">
+            <a href="trajets.html">Mes trajets</a>
+            <a href="index.html#solutions">Les plan B</a>
+            <a href="covoiturages.html" aria-current="page">Les covoiturages</a>
+            <a href="index.html#aides">Aides financières</a>
+            <a href="index.html#zones">Zones couvertes</a>
+        </nav>
+        <img class="nav-rule" src="assets/trajets/nav-rule.svg" alt="">
+        <div class="nav-actions">
+            <button type="button" class="button button-outline" data-details="connexion">Connexion</button>
+            <button type="button" class="button button-amber" data-details="compte">Créer un compte</button>
+        </div>
+    </div>
+</header>
+
+
+<main class="trajets-page covoit-page">
+    <section class="intro" aria-labelledby="titre-covoiturages">
+        <h1 id="titre-covoiturages">Les covoiturages <img class="title-line" src="assets/covoiturages/title-line.svg" alt=""></h1>
+        <p>Partagez vos trajets quotidiens de votre ville.<br>
+            Proposez une place ou trouvez un conducteur en un instant.</p>
+    </section>
+
+    <search class="ride-search">
+        <div class="search-modes" role="group" aria-label="Mode de covoiturage">
+            <button type="button" class="button button-amber" id="find-mode" aria-pressed="true">Trouver un trajet</button>
+            <button type="button" class="button button-amber" id="offer-mode" aria-pressed="false">Proposer un trajet</button>
+        </div>
+        <form class="card ride-form" id="ride-form">
+            <label class="trip-field">
+                <img class="pin" src="assets/trajets/pin.png" alt="">
+                <span class="sr-only">Lieu de départ</span>
+                <input id="ride-departure" name="departure" type="text" placeholder="Lieu de départ" maxlength="100">
+            </label>
+            <button class="swap-button" type="button" aria-label="Inverser le départ et la destination">
+                <img src="assets/trajets/swap.svg" alt="">
+            </button>
+            <label class="trip-field">
+                <img class="pin" src="assets/trajets/pin.png" alt="">
+                <span class="sr-only">Destination</span>
+                <input id="ride-destination" name="destination" type="text" placeholder="Destination" maxlength="100">
+            </label>
+            <label class="trip-field date-field">
+                <img src="assets/trajets/calendar.svg" alt="">
+                <span class="sr-only">Date du trajet</span>
+                <input id="ride-date" name="date" type="date">
+            </label>
+            <label class="trip-field passengers-field">
+                <span class="passenger-icon" aria-hidden="true">
+                    <img src="assets/covoiturages/passengers-head.svg" alt="">
+                    <img src="assets/covoiturages/passengers-shoulders.svg" alt="">
+                </span>
+                <span class="sr-only">Nombre de places</span>
+                <select name="seats" aria-label="Nombre de places">
+                    <option value="1">1 place</option>
+                    <option value="2">2 places</option>
+                    <option value="3">3 places</option>
+                    <option value="4">4 places</option>
+                </select>
+            </label>
+            <label class="trip-field offer-time" hidden>
+                Heure de départ
+                <input id="ride-time" name="time" type="time" disabled>
+            </label>
+            <button class="button button-amber submit-ride" type="submit">Rechercher</button>
+        </form>
+    </search>
+
+    <section class="programmes" aria-label="Covoiturages et historique">
+        <div class="trip-tabs" role="tablist" aria-label="Covoiturages">
+            <button type="button" role="tab" id="tab-rides" aria-selected="true" aria-controls="panel-rides">Tous les trajets</button>
+            <button type="button" role="tab" id="tab-history" aria-selected="false" aria-controls="panel-history" tabindex="-1">Historique des trajets</button>
+        </div>
+        <div id="panel-rides" role="tabpanel" aria-labelledby="tab-rides">
+            <h2 class="programmes-title">Trajets disponibles autour de vous</h2>
+            <p class="ride-note">Trajets de démonstration</p>
+            <p class="ride-feedback" id="ride-feedback" role="status"></p>
+            <div class="ride-list" id="ride-results"></div>
+            <noscript><p class="ride-note">Activez JavaScript pour afficher les trajets.</p></noscript>
+        </div>
+        <div id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+            <h2 class="programmes-title">Historique des trajets</h2>
+            <div class="ride-list" id="ride-history"></div>
+        </div>
+    </section>
+
+    <section class="carpool-help" aria-labelledby="help-title">
+        <h2 id="help-title">Comment fonctionne le covoiturage aléa ?</h2>
+        <div class="help-grid">
+            <article class="card help-card">
+                <div class="help-art" aria-hidden="true">
+                    <div class="verified-art">
+                        <img src="assets/covoiturages/profile-card.svg" alt="">
+                        <img src="assets/covoiturages/profile-detail-long.svg" alt="">
+                        <img src="assets/covoiturages/profile-detail-short.svg" alt="">
+                        <img src="assets/covoiturages/profile-head.svg" alt="">
+                        <img src="assets/covoiturages/profile-shoulders.svg" alt="">
+                    </div>
+                </div>
+                <h3>Profils certifiés</h3>
+                <p>Chaque conducteur et passager est vérifié et son identité validée.</p>
+            </article>
+            <article class="card help-card">
+                <div class="help-art"><img class="funding-art" src="assets/covoiturages/funding.svg" alt=""></div>
+                <h3>Financement</h3>
+                <p>Trajets gratuits ou à coût réduit grâce aux aides locales.</p>
+            </article>
+            <div class="card help-card help-placeholder" aria-hidden="true"></div>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-content">
+        <a class="brand" href="index.html" aria-label="Aléa Relais, accueil">logo</a>
+        <nav class="footer-nav" aria-label="Navigation du pied de page">
+            <a href="trajets.html">Mes trajets</a>
+            <a href="index.html#solutions">Les plan B</a>
+            <a href="covoiturages.html" aria-current="page">Les covoiturages</a>
+            <a href="index.html#aides">Aides financières</a>
+            <a href="index.html#zones">Zones couvertes</a>
+        </nav>
+        <img class="nav-rule" src="assets/trajets/nav-rule.svg" alt="">
+    </div>
+</footer>
+
+<template id="ride-template">
+    <article class="card ride-card">
+        <div class="ride-content">
+            <h3 class="ride-route">
+                <img class="ride-car" src="assets/covoiturages/car.svg" alt="">
+                <span data-field="departure"></span>
+                <img class="ride-arrow" src="assets/trajets/route-arrow.svg" alt="vers">
+                <span data-field="destination"></span>
+            </h3>
+            <div class="ride-details">
+                <p class="ride-category" data-field="category"></p>
+                <p class="ride-driver">
+                    <span data-field="driver"></span>
+                    <span class="ride-rating"><img src="assets/covoiturages/star.svg" alt=""><span data-field="rating"></span></span>
+                    <span class="ride-verified">Profil vérifié</span>
+                </p>
+                <p class="ride-stops">
+                    <span data-field="leaving"></span>
+                    <img src="assets/covoiturages/timing-arrow.svg" alt="">
+                    <span data-field="arriving"></span>
+                </p>
+                <p class="ride-schedule"><span data-field="schedule"></span><span data-field="countdown"></span></p>
+                <p class="ride-detour" data-field="detour"></p>
+                <p class="ride-carbon"><img src="assets/trajets/leaf.svg" alt=""><span data-field="carbon"></span></p>
+            </div>
+        </div>
+        <div class="ride-actions">
+            <p class="ride-price" data-field="price"></p>
+            <button class="button button-amber reserve-button" type="button">Réserver une place</button>
+        </div>
+    </article>
+</template>
+<dialog class="details-dialog" id="ride-dialog" aria-labelledby="ride-dialog-title">
+    <h2 id="ride-dialog-title"></h2>
+    <p id="ride-dialog-description"></p>
+    <form method="dialog" class="dialog-actions">
+        <button class="button dialog-close" value="cancel">Fermer</button>
+        <button class="button button-amber" id="confirm-reservation" value="confirm">Confirmer</button>
+    </form>
+</dialog>
+</body>
+</html>
