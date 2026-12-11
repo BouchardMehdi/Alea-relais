@@ -47,6 +47,7 @@
 .ride-note, .ride-feedback { margin: 0 24px 10px; color: var(--green); font-size: 14px; }
 .ride-feedback:empty { display: none; }
 .ride-list { display: grid; gap: 20px; }
+.ride-list + .trip-pagination { margin-top: 20px; }
 .ride-card {
     display: flex;
     justify-content: space-between;

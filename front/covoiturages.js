@@ -14,6 +14,12 @@ const reservations = new Map();
 const currency = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 const frenchDate = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" });
 const results = document.querySelector("#ride-results");
+const pagination = document.querySelector("#ride-pagination");
+const previousPage = pagination.querySelector('[data-page-step="-1"]');
+const nextPage = pagination.querySelector('[data-page-step="1"]');
+const pageStatus = pagination.querySelector('[role="status"]');
+const resultsPerPage = 5;
+let currentPage = 0;
 const history = document.querySelector("#ride-history");
 const template = document.querySelector("#ride-template");
 const feedback = document.querySelector("#ride-feedback");
@@ -130,9 +136,25 @@ function renderRides() {
         && (!search.date || ride.date === search.date)
         && ride.seats >= search.seats);
     const matches = [...matchingOffers, ...matchingRides];
-    renderList(results, matches, "Aucun trajet de démonstration ne correspond à cette recherche.");
+    const pageCount = Math.ceil(matches.length / resultsPerPage);
+    currentPage = Math.min(currentPage, Math.max(0, pageCount - 1));
+    const start = currentPage * resultsPerPage;
+    renderList(results, matches.slice(start, start + resultsPerPage), "Aucun trajet de démonstration ne correspond à cette recherche.");
+    pagination.hidden = pageCount <= 1;
+    previousPage.disabled = currentPage === 0;
+    nextPage.disabled = currentPage >= pageCount - 1;
+    pageStatus.textContent = pagination.hidden ? "" : `Page ${currentPage + 1} sur ${pageCount}`;
     renderList(history, Array.from(reservations.values(), ({ ride }) => ride), "Aucune réservation dans cette démonstration.");
     return matches.length;
+}
+
+for (const button of [previousPage, nextPage]) {
+    button.addEventListener("click", () => {
+        currentPage += Number(button.dataset.pageStep);
+        renderRides();
+        results.focus();
+        results.scrollIntoView({ block: "start" });
+    });
 }
 
 async function loadRides(reportCount = false) {
@@ -140,6 +162,7 @@ async function loadRides(reportCount = false) {
     feedback.textContent = "Chargement des covoiturages…";
     try {
         matchingRides = await getDemoData("covoiturages", search);
+        currentPage = 0;
         const count = renderRides();
         feedback.textContent = reportCount ? count + (count === 1 ? " trajet trouvé." : " trajets trouvés.") : "";
         return true;

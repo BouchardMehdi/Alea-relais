@@ -114,7 +114,12 @@
             <h2 class="programmes-title">Trajets disponibles autour de vous</h2>
             <p class="ride-note">Trajets de démonstration</p>
             <p class="ride-feedback" id="ride-feedback" role="status"></p>
-            <div class="ride-list" id="ride-results"></div>
+            <div class="ride-list" id="ride-results" role="region" aria-label="Résultats de covoiturage" tabindex="-1"></div>
+            <nav id="ride-pagination" class="trip-pagination" aria-label="Pages des covoiturages" hidden>
+                <button class="button" type="button" data-page-step="-1" aria-controls="ride-results">Précédent</button>
+                <span role="status"></span>
+                <button class="button" type="button" data-page-step="1" aria-controls="ride-results">Suivant</button>
+            </nav>
             <noscript><p class="ride-note">Activez JavaScript pour afficher les trajets.</p></noscript>
         </div>
         <div id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
