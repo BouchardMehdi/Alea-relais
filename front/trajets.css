@@ -110,6 +110,22 @@ button { cursor: pointer; }
 }
 .title-line { position: absolute; right: 0; bottom: -2px; scale: .68 1; transform-origin: right center; }
 .intro p { margin-top: 16px; font-size: 18px; }
+
+.trips-hero {
+    position: relative;
+    isolation: isolate;
+    min-height: 360px;
+    overflow: hidden;
+    background: #19322e;
+    color: white;
+}
+.trips-hero-photo, .trips-hero::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+.trips-hero-photo { z-index: -2; object-fit: cover; object-position: center bottom; filter: blur(2px); }
+.trips-hero::after { content: ""; z-index: -1; background: #0008; }
+.trips-hero .trips-hero-content { padding-block: 84px 86px; }
+.trajets-page.trips-content { position: relative; margin-top: -60px; padding-top: 0; }
+.trips-content .trip-form { margin-top: 0; }
+
 .card {
     border: 1px solid var(--green);
     border-radius: var(--card-radius);
@@ -336,6 +352,7 @@ button { cursor: pointer; }
 .monthly-metrics dd { font-size: 22px; font-weight: 600; }
 .notifications { margin-top: 25px; }
 .notification-card { min-height: 146px; padding: 27px 28px 20px; }
+.notification-card h3 { margin-bottom: 4px; font-size: clamp(18px, 2vw, 23px); }
 .notification-card p { margin-bottom: 19px; color: var(--green); font-size: 17px; font-weight: 300; }
 .notification-button { min-width: 195px; }
 .details-dialog {
@@ -406,6 +423,10 @@ button { cursor: pointer; }
     .title-line { scale: .68 1; transform-origin: right center; }
     .intro p { margin-top: 16px; font-size: 18px; }
     .desktop-break { display: none; }
+    .trips-hero { min-height: 268px; }
+    .trips-hero-photo { object-position: 63% bottom; }
+    .trips-hero .trips-hero-content { padding-block: 43px 64px; }
+    .trajets-page.trips-content { margin-top: -36px; }
     .trip-form { margin: 30px 0 0; padding: 17px; gap: 10px; }
     .trip-field { height: 60px; padding-inline: 8px; }
     .trip-field input { padding-inline: 6px; }
