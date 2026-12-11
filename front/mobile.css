@@ -156,7 +156,8 @@
     .trips-content .date-field input::-webkit-calendar-picker-indicator { cursor: pointer; }
     .trips-content .swap-button { position: absolute; grid-column: auto; top: 2px; right: 3px; width: 44px; height: 44px; }
     .trips-content .trip-form .swap-button { top: 18px; right: 19px; }
-    .trips-content .trip-form > label:first-child, .trips-content .ride-form > label:first-child { padding-right: 46px; }
+    .trips-content .trip-form > .stop-field:first-child .trip-field,
+    .trips-content .ride-form > label:first-child { padding-right: 46px; }
     .trips-content .add-trip, .trips-content .submit-ride { width: 100%; min-height: 44px; font-weight: 600; }
 
     /* Accueil */

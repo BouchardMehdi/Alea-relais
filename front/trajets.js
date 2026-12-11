@@ -16,6 +16,15 @@ document.querySelector(".swap-button").addEventListener("click", () => {
 const searchResults = document.querySelector("#trip-search-results");
 const tripTemplate = document.querySelector("#trip-result-template");
 const searchMaps = [];
+const pagination = document.querySelector("#trip-pagination");
+const previousPage = pagination.querySelector('[data-page-step="-1"]');
+const nextPage = pagination.querySelector('[data-page-step="1"]');
+const pageStatus = pagination.querySelector('[role="status"]');
+const resultsPerPage = 5;
+let foundRoutes = [];
+let currentPage = 0;
+let hasSearched = false;
+let searchIsToday = false;
 const passages = document.querySelector("#star-passages");
 const passageList = passages.querySelector("ul");
 const passageStatus = passages.querySelector("#star-passages-status");
@@ -42,6 +51,47 @@ async function showPassages(stop) {
     }
 }
 
+function renderSearchPage() {
+    for (const map of searchMaps.splice(0)) map.remove();
+    searchResults.replaceChildren();
+    searchResults.hidden = foundRoutes.length === 0;
+    const pageCount = Math.ceil(foundRoutes.length / resultsPerPage);
+    pagination.hidden = pageCount <= 1;
+    previousPage.disabled = currentPage === 0;
+    nextPage.disabled = currentPage >= pageCount - 1;
+    pageStatus.textContent = pagination.hidden ? "" : `Page ${currentPage + 1} sur ${pageCount}`;
+
+    const start = currentPage * resultsPerPage;
+    for (const route of foundRoutes.slice(start, start + resultsPerPage)) {
+        const result = tripTemplate.content.firstElementChild.cloneNode(true);
+        fillDemoFields(result, {
+            ...route,
+            duration: route.durationMinutes + " min",
+            date: route.date ? " · Date choisie : " + frenchDate.format(new Date(route.date + "T00:00:00Z")) : "",
+            schedule: route.departureTime + " → " + route.arrivalTime,
+            boarding: route.firstTransitTime ? route.status + " à " + route.firstTransitTime : "",
+        });
+        const alerts = result.querySelector(".trip-alerts");
+        for (const alert of route.alerts) {
+            const item = document.createElement("li");
+            item.textContent = trafficSummary(alert, true, route);
+            alerts.append(item);
+        }
+        alerts.hidden = alerts.childElementCount === 0;
+        searchResults.append(result);
+        searchMaps.push(createDemoTripMap(result.querySelector(".trip-map"), route));
+    }
+}
+
+for (const button of [previousPage, nextPage]) {
+    button.addEventListener("click", () => {
+        currentPage += Number(button.dataset.pageStep);
+        renderSearchPage();
+        searchResults.focus();
+        searchResults.scrollIntoView({ block: "start" });
+    });
+}
+
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
     selectTab(tabs[0]);
@@ -57,35 +107,21 @@ form.addEventListener("submit", async (event) => {
     if (submit.disabled) return;
     submit.disabled = true;
     tripFeedback.textContent = "Recherche des itinéraires STAR…";
-    for (const map of searchMaps.splice(0)) map.remove();
-    searchResults.replaceChildren();
-    searchResults.hidden = true;
+    foundRoutes = [];
+    currentPage = 0;
+    hasSearched = true;
+    renderSearchPage();
+    updateExampleVisibility();
     passages.hidden = true;
 
     const requestedDate = date.value;
     const showUpcoming = !requestedDate || requestedDate === todayInRennes.format(new Date());
+    searchIsToday = showUpcoming;
     try {
         const routes = await getDemoData("trajets", { departure: from, destination: to, date: requestedDate });
-        searchResults.hidden = routes.length === 0;
-        for (const route of routes) {
-            const result = tripTemplate.content.firstElementChild.cloneNode(true);
-            fillDemoFields(result, {
-                ...route,
-                duration: route.durationMinutes + " min",
-                date: route.date ? " · Date choisie : " + frenchDate.format(new Date(route.date + "T00:00:00Z")) : "",
-                schedule: route.departureTime + " → " + route.arrivalTime,
-                boarding: route.firstTransitTime ? route.status + " à " + route.firstTransitTime : "",
-            });
-            const alerts = result.querySelector(".trip-alerts");
-            for (const alert of route.alerts) {
-                const item = document.createElement("li");
-                item.textContent = trafficSummary(alert, true, route);
-                alerts.append(item);
-            }
-            alerts.hidden = alerts.childElementCount === 0;
-            searchResults.append(result);
-            searchMaps.push(createDemoTripMap(result.querySelector(".trip-map"), route));
-        }
+        foundRoutes = routes;
+        renderSearchPage();
+        updateExampleVisibility();
         tripFeedback.textContent = routes.length
             ? routes.length + (routes.length === 1 ? " itinéraire trouvé." : " itinéraires trouvés.")
             : "Aucun itinéraire STAR trouvé pour ces arrêts et cette date.";
@@ -176,24 +212,116 @@ dialog.addEventListener("close", () => {
     dialogMapContainer.hidden = true;
 });
 
-const stopList = document.querySelector("#star-stops");
-getDemoData("star/arrets").then((names) => {
-    stopList.replaceChildren(...names.map((name) => {
-        const option = document.createElement("option");
-        option.value = name;
-        return option;
-    }));
-}).catch(() => {
-    // The form still accepts a stop's name when suggestions are unavailable.
-});
+const normalizeStop = (value) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const stopNames = getDemoData("star/arrets")
+    .then((names) => names.map((name) => ({ name, key: normalizeStop(name) })))
+    .catch(() => []);
+
+function setupStopSuggestions(input) {
+    const list = document.getElementById(input.getAttribute("aria-controls"));
+    let stops = [];
+    let active = -1;
+
+    function setVisibility(open) {
+        list.hidden = !open;
+        input.setAttribute("aria-expanded", String(open));
+        if (!open) input.removeAttribute("aria-activedescendant");
+    }
+
+    function suggest() {
+        const query = normalizeStop(input.value);
+        const starts = [];
+        const contains = [];
+        if (query.length >= 2) {
+            for (const { name, key } of stops) {
+                if (key.startsWith(query)) starts.push(name);
+                else if (key.includes(query)) contains.push(name);
+                if (starts.length === 5) break;
+            }
+        }
+        const options = starts.concat(contains).slice(0, 5).map((name, index) => {
+            const option = document.createElement("li");
+            option.id = list.id + "-" + index;
+            option.setAttribute("role", "option");
+            option.setAttribute("aria-selected", "false");
+            option.textContent = name;
+            return option;
+        });
+        active = -1;
+        input.removeAttribute("aria-activedescendant");
+        list.replaceChildren(...options);
+        list.scrollTop = 0;
+        setVisibility(options.length > 0);
+    }
+
+    function select(option) {
+        input.value = option.textContent;
+        setVisibility(false);
+    }
+
+    input.addEventListener("input", suggest);
+    input.addEventListener("focus", suggest);
+    input.addEventListener("blur", () => setVisibility(false));
+    input.addEventListener("keydown", (event) => {
+        if (event.isComposing) return;
+        const { key } = event;
+        if (key === "ArrowDown" || key === "ArrowUp") {
+            if (list.hidden) suggest();
+            if (list.hidden) return;
+            event.preventDefault();
+            list.children[active]?.setAttribute("aria-selected", "false");
+            const last = list.childElementCount - 1;
+            active = key === "ArrowDown" ? Math.min(last, active + 1) : (active < 0 ? last : Math.max(0, active - 1));
+            const option = list.children[active];
+            option.setAttribute("aria-selected", "true");
+            input.setAttribute("aria-activedescendant", option.id);
+            option.scrollIntoView({ block: "nearest" });
+        } else if (key === "Enter" && !list.hidden && active >= 0) {
+            event.preventDefault();
+            select(list.children[active]);
+        } else if (key === "Escape" && !list.hidden) {
+            event.preventDefault();
+            setVisibility(false);
+        }
+    });
+
+    // Keep focus on the combobox so clicking an option can select it before blur.
+    list.addEventListener("mousedown", (event) => event.preventDefault());
+    list.addEventListener("click", (event) => {
+        const option = event.target.closest('[role="option"]');
+        if (option) select(option);
+    });
+    stopNames.then((names) => {
+        stops = names;
+        if (document.activeElement === input) suggest();
+    });
+}
+
+setupStopSuggestions(departure);
+setupStopSuggestions(destination);
 
 const starFeedback = document.querySelector("#star-feedback");
 const scheduledTrip = document.querySelector("[data-scheduled-trip]");
 const planCard = document.querySelector("#plan-b");
 
+function updateExampleVisibility() {
+    const example = dashboard?.route;
+    const result = foundRoutes[0];
+    const matchesSearch = searchIsToday && example && result
+        && normalizeStop(result.departure) === normalizeStop(example.departure)
+        && normalizeStop(result.destination) === normalizeStop(example.destination);
+    const showExample = !hasSearched || matchesSearch;
+    scheduledTrip.hidden = !example || !showExample;
+    planCard.hidden = !showExample;
+    starFeedback.hidden = hasSearched || Boolean(example);
+    if (!scheduledTrip.hidden) dashboardMap?.refresh();
+}
+
 function showDashboard(data) {
     dashboard = data;
     const { route, alternativeRoute, alert, alertsAvailable } = data;
+    updateExampleVisibility();
     fillDemoFields(planCard, {
         alertTitle: alert?.title ?? "Infos trafic STAR",
         alertDescription: trafficSummary(alert, alertsAvailable, route),
@@ -214,8 +342,6 @@ function showDashboard(data) {
         });
     }
 
-    starFeedback.hidden = true;
-    scheduledTrip.hidden = false;
     showRoute(route, false);
     dashboardMap = createDemoTripMap(scheduledTrip.querySelector(".trip-map"), route);
     if (!alternativeRoute) return;

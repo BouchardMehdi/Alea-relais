@@ -64,17 +64,23 @@
     <div class="trajets-page trips-content">
 
     <form class="card trip-form" id="trajet-form">
-        <label class="trip-field">
-            <img class="pin" src="assets/trajets/pin.png" alt="">
-            <span class="sr-only">Lieu de départ</span>
-            <input id="depart" name="depart" type="text" list="star-stops" placeholder="Arrêt de départ" maxlength="100" required>
-        </label>
+        <div class="stop-field">
+            <label class="trip-field">
+                <img class="pin" src="assets/trajets/pin.png" alt="">
+                <span class="sr-only">Lieu de départ</span>
+                <input id="depart" name="depart" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="departure-stops" autocomplete="off" placeholder="Arrêt de départ" maxlength="100" required>
+            </label>
+            <ul id="departure-stops" class="stop-suggestions" role="listbox" aria-label="Suggestions de départ" hidden></ul>
+        </div>
         <button class="swap-button" type="button" aria-label="Inverser le départ et la destination"><img src="assets/trajets/swap.svg" alt=""></button>
-        <label class="trip-field">
-            <img class="pin" src="assets/trajets/pin.png" alt="">
-            <span class="sr-only">Destination</span>
-            <input id="arrivee" name="arrivee" type="text" list="star-stops" placeholder="Arrêt de destination" maxlength="100" required>
-        </label>
+        <div class="stop-field">
+            <label class="trip-field">
+                <img class="pin" src="assets/trajets/pin.png" alt="">
+                <span class="sr-only">Destination</span>
+                <input id="arrivee" name="arrivee" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destination-stops" autocomplete="off" placeholder="Arrêt de destination" maxlength="100" required>
+            </label>
+            <ul id="destination-stops" class="stop-suggestions" role="listbox" aria-label="Suggestions de destination" hidden></ul>
+        </div>
         <label class="trip-field date-field">
             <img src="assets/trajets/calendar.svg" alt="">
             <span class="sr-only">Date du trajet</span>
@@ -82,7 +88,6 @@
         </label>
         <button class="button button-amber add-trip" type="submit">Rechercher un trajet</button>
     </form>
-    <datalist id="star-stops"></datalist>
     <p class="trip-feedback" id="trip-date-help">Pour une date ultérieure, la recherche commence à 6 h (heure de Rennes).</p>
 
     <section class="programmes" aria-label="Trajets et historique">
@@ -99,7 +104,12 @@
                 <ul></ul>
             </section>
             <p class="trip-feedback" id="star-feedback" role="status">Chargement du trajet STAR…</p>
-            <section id="trip-search-results" class="trip-search-results" aria-label="Résultats de recherche" hidden></section>
+            <section id="trip-search-results" class="trip-search-results" aria-label="Résultats de recherche" tabindex="-1" hidden></section>
+            <nav id="trip-pagination" class="trip-pagination" aria-label="Pages des itinéraires" hidden>
+                <button class="button" type="button" data-page-step="-1" aria-controls="trip-search-results">Précédent</button>
+                <span role="status"></span>
+                <button class="button" type="button" data-page-step="1" aria-controls="trip-search-results">Suivant</button>
+            </nav>
         <article class="card trip-card" data-scheduled-trip hidden>
             <div class="trip-heading">
                 <div class="trip-route">
