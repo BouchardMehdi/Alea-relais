@@ -34,12 +34,17 @@
 </header>
 
 
-<main class="trajets-page covoit-page">
-    <section class="intro" aria-labelledby="titre-covoiturages">
-        <h1 id="titre-covoiturages">Les covoiturages <img class="title-line" src="assets/covoiturages/title-line.svg" alt=""></h1>
-        <p>Partagez vos trajets quotidiens de votre ville.<br>
-            Proposez une place ou trouvez un conducteur en un instant.</p>
+<main class="covoit-page">
+    <section class="trips-hero" aria-labelledby="titre-covoiturages">
+        <img class="trips-hero-photo" src="assets/covoiturages/hero.jpg" alt="" fetchpriority="high">
+        <div class="trajets-page intro trips-hero-content">
+            <h1 id="titre-covoiturages">Les covoiturages <img class="title-line" src="assets/covoiturages/title-line.svg" alt=""></h1>
+            <p>Partagez vos trajets quotidiens de votre ville.<br>
+                Proposez une place ou trouvez un conducteur en un instant.</p>
+        </div>
     </section>
+
+    <div class="trajets-page trips-content">
 
     <search class="ride-search">
         <div class="search-modes" role="group" aria-label="Mode de covoiturage">
@@ -125,9 +130,20 @@
                 <h3>Financement</h3>
                 <p>Trajets gratuits ou à coût réduit grâce aux aides locales.</p>
             </article>
-            <div class="card help-card help-placeholder" aria-hidden="true"></div>
+            <article class="card help-card">
+                <div class="help-art" aria-hidden="true">
+                    <div class="emergency-art">
+                        <img src="assets/covoiturages/emergency-seal.svg" alt="">
+                        <img src="assets/covoiturages/emergency-ring.svg" alt="">
+                        <img src="assets/covoiturages/emergency-check.svg" alt="">
+                    </div>
+                </div>
+                <h3>Solution relais<br>d’urgence</h3>
+                <p>Idée en plan B en cas de grève, retard ou panne de bus/métro</p>
+            </article>
         </div>
     </section>
+    </div>
 </main>
 
 <footer class="site-footer">
