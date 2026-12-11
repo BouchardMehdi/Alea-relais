@@ -1,19 +1,3 @@
-const menuToggle = document.querySelector(".menu-toggle");
-const navigation = document.querySelector("#primary-navigation");
-
-function setMenuOpen(open) {
-    navigation.classList.toggle("is-open", open);
-    menuToggle.setAttribute("aria-expanded", String(open));
-}
-
-menuToggle.addEventListener("click", () => {
-    setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
-});
-
-for (const link of navigation.querySelectorAll("a")) {
-    link.addEventListener("click", () => setMenuOpen(false));
-}
-
 const dialog = document.querySelector("#home-dialog");
 const details = {
     connexion: ["Connexion", "La connexion au compte sera disponible avec l’application."],
