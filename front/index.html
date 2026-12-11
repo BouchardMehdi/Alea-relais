@@ -15,6 +15,7 @@
     <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <link rel="stylesheet" href="style.css">
+    <script defer src="demo-api.js"></script>
     <script defer src="demo-trip-map.js"></script>
     <script defer src="script.js"></script>
 </head>
@@ -57,8 +58,8 @@
           <div class="next-route-copy">
             <h2 id="next-trip-title">Votre prochain trajet</h2>
             <dl class="next-stops">
-              <div><dt>Départ</dt><dd>Gare de Rennes</dd></div>
-              <div><dt>Destination</dt><dd>Campus Beaulieu</dd></div>
+              <div><dt>Départ</dt><dd data-demo="departure">—</dd></div>
+              <div><dt>Destination</dt><dd data-demo="destination">—</dd></div>
             </dl>
           </div>
         </div>
@@ -66,15 +67,15 @@
           <div class="next-countdown">
             <span class="home-clock" aria-hidden="true"><img src="assets/accueil/clock-circle.svg" alt=""><img src="assets/accueil/clock-hands.svg" alt=""></span>
             <div>
-              <p>Prévu dans</p>
-              <strong>12 min</strong>
-              <span class="next-hour">(17h42)</span>
+              <p data-demo="timeLabel">Prévu dans</p>
+              <strong data-demo="countdown">—</strong>
+              <span class="next-hour" data-demo="time"></span>
             </div>
           </div>
-          <p class="next-carbon"><img src="assets/trajets/leaf.svg" alt="">28 g de CO₂ (85 % économisés)</p>
+          <p class="next-carbon"><img src="assets/trajets/leaf.svg" alt=""><span data-demo="carbon">—</span></p>
         </div>
-        <p class="next-status"><strong>À l’heure</strong></p>
-        <div class="trip-map home-map" role="region" aria-label="Itinéraire de démonstration de la Gare de Rennes au campus de Beaulieu, en métro B et bus C4">
+        <p class="next-status"><strong data-demo="status">—</strong></p>
+        <div class="trip-map home-map" role="region" aria-label="Carte du prochain trajet">
           <span class="map-message" role="status">Chargement de la carte…</span>
         </div>
       </section>
@@ -88,11 +89,11 @@
           </div>
         </div>
         <div class="home-alert-plan">
-          <h2 id="home-alert-title">Alerte perturbation en cours</h2>
-          <p>Alternative disponible :<br><strong>Ligne C2 + Ligne B (24 min)</strong></p>
+          <h2 id="home-alert-title" data-demo="alertTitle">Alerte perturbation en cours</h2>
+          <p>Alternative disponible :<br><strong data-demo="planSummary">—</strong></p>
         </div>
         <div class="home-alert-actions">
-          <button type="button" class="button button-amber home-arrow-button" id="home-plan-button" aria-pressed="false">
+          <button type="button" class="button button-amber home-arrow-button" id="home-plan-button" aria-pressed="false" disabled>
             <span>Activer le plan B</span> <img src="assets/trajets/plan-arrow.svg" alt="">
           </button>
           <a class="other-route" href="trajets.html#plan-b">Voir un autre itinéraire alternatif</a>

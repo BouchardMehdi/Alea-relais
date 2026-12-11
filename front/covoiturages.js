@@ -1,32 +1,14 @@
 function demoDate(offset = 0) {
-    const date = new Date();
-    date.setDate(date.getDate() + offset);
-    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-    return local.toISOString().slice(0, 10);
+    const parisDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
+    const date = new Date(parisDate + "T00:00:00Z");
+    date.setUTCDate(date.getUTCDate() + offset);
+    return date.toISOString().slice(0, 10);
 }
 
 const today = demoDate();
 const tomorrow = demoDate(1);
-const rides = [
-    {
-        departure: "Gare de Rennes", destination: "Campus Beaulieu", driver: "Thomas",
-        category: "Conducteur Relais - Trajet direct", rating: "4,9 (42 avis)",
-        date: today, time: "17:45", arrival: "18:00", countdown: "Dans 15 min",
-        detour: "Détour max 5 min", carbon: "Économie : 85% CO₂", price: 0, seats: 3,
-    },
-    {
-        departure: "République", destination: "Cesson-Sévigné", driver: "Amandine",
-        category: "Conducteur Relais - Trajet direct", rating: "4,2 (30 avis)",
-        date: today, time: "18:10", arrival: "18:25",
-        detour: "Détour max 8 min", carbon: "Économie : 86% CO₂", price: 0.5, seats: 2,
-    },
-    {
-        departure: "Villejean Université", destination: "Ker Lann (Bruz)", driver: "Marc",
-        category: "Trajet quotidien - Cercles de confiance", rating: "4,4 (25 avis)",
-        date: tomorrow, time: "08:15", arrival: "08:50",
-        detour: "Détour max 2 min", carbon: "Économie : 96% CO₂", price: 1.5, seats: 1,
-    },
-];
+const offeredRides = [];
+let matchingRides = [];
 
 const reservations = new Map();
 const currency = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
@@ -113,12 +95,12 @@ function renderRide(ride) {
         field.textContent = fields[field.dataset.field] ?? "";
     }
     card.querySelector(".ride-rating").hidden = !ride.rating;
-    card.querySelector(".ride-verified").hidden = !ride.rating;
+    card.querySelector(".ride-verified").hidden = !ride.verified;
     card.querySelector(".ride-stops img").hidden = !ride.arrival;
     card.querySelector(".ride-carbon").hidden = !ride.carbon;
 
     const button = card.querySelector(".reserve-button");
-    const reservedSeats = reservations.get(ride);
+    const reservedSeats = reservations.get(ride.id)?.seats;
     if (reservedSeats || ride.offered) {
         button.disabled = true;
         button.textContent = ride.offered ? "Votre proposition" : reservedSeats + (reservedSeats === 1 ? " place réservée" : " places réservées");
@@ -145,13 +127,32 @@ function renderList(container, list, emptyMessage) {
 }
 
 function renderRides() {
-    const matches = rides.filter((ride) => normalize(ride.departure).includes(search.departure)
-        && normalize(ride.destination).includes(search.destination)
+    const matchingOffers = offeredRides.filter((ride) => normalize(ride.departure).includes(normalize(search.departure))
+        && normalize(ride.destination).includes(normalize(search.destination))
         && (!search.date || ride.date === search.date)
         && ride.seats >= search.seats);
+    const matches = [...matchingOffers, ...matchingRides];
     renderList(results, matches, "Aucun trajet de démonstration ne correspond à cette recherche.");
-    renderList(history, Array.from(reservations.keys()), "Aucune réservation dans cette démonstration.");
+    renderList(history, Array.from(reservations.values(), ({ ride }) => ride), "Aucune réservation dans cette démonstration.");
     return matches.length;
+}
+
+async function loadRides(reportCount = false) {
+    submit.disabled = true;
+    feedback.textContent = "Chargement des covoiturages…";
+    try {
+        matchingRides = await getDemoData("covoiturages", search);
+        const count = renderRides();
+        feedback.textContent = reportCount ? count + (count === 1 ? " trajet trouvé." : " trajets trouvés.") : "";
+        return true;
+    } catch {
+        matchingRides = [];
+        renderRides();
+        feedback.textContent = "Les covoiturages de démonstration sont momentanément indisponibles.";
+        return false;
+    } finally {
+        submit.disabled = false;
+    }
 }
 
 function setMode(proposing) {
@@ -174,16 +175,16 @@ form.querySelector(".swap-button").addEventListener("click", () => {
     [departure.value, destination.value] = [destination.value, departure.value];
 });
 
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (submit.disabled) return;
     showTab(tabs[0]);
     const from = departure.value.trim();
     const to = destination.value.trim();
     const seats = Number(form.elements.seats.value);
     if (time.disabled) {
-        search = { departure: normalize(from), destination: normalize(to), date: date.value, seats };
-        const count = renderRides();
-        feedback.textContent = count + (count === 1 ? " trajet trouvé." : " trajets trouvés.");
+        search = { departure: from, destination: to, date: date.value, seats };
+        await loadRides(true);
         return;
     }
     if (!from || !to) {
@@ -191,7 +192,7 @@ form.addEventListener("submit", (event) => {
         (from ? destination : departure).focus();
         return;
     }
-    rides.unshift({
+    offeredRides.unshift({
         departure: from, destination: to, date: date.value, time: time.value, seats,
         driver: "Votre annonce", category: "Proposition de démonstration", price: 0, offered: true,
     });
@@ -199,8 +200,7 @@ form.addEventListener("submit", (event) => {
     date.removeAttribute("data-filled");
     search = { departure: "", destination: "", date: "", seats: 1 };
     setMode(false);
-    renderRides();
-    feedback.textContent = "Trajet ajouté à cette démonstration.";
+    if (await loadRides()) feedback.textContent = "Trajet ajouté à cette démonstration.";
 });
 
 function showDialog(title, description, canConfirm = false) {
@@ -214,7 +214,7 @@ function showDialog(title, description, canConfirm = false) {
 dialog.addEventListener("close", () => {
     if (dialog.returnValue === "confirm" && pendingRide) {
         const oldButton = document.activeElement;
-        reservations.set(pendingRide, search.seats);
+        reservations.set(pendingRide.id, { ride: pendingRide, seats: search.seats });
         renderRides();
         feedback.textContent = "Réservation de démonstration ajoutée à l’historique.";
         if (!oldButton.isConnected) tabs[0].focus();
@@ -233,4 +233,4 @@ menuToggle.addEventListener("click", () => {
     menuToggle.setAttribute("aria-expanded", String(open));
 });
 
-renderRides();
+loadRides();
