@@ -36,12 +36,17 @@
     </div>
 </header>
 
-<main class="trajets-page">
-    <section class="intro" aria-labelledby="titre-trajets">
-        <h1 id="titre-trajets">Mes trajets <img class="title-line" src="assets/trajets/title-line.svg" alt=""></h1>
-        <p>Gérez vos itinéraires favoris, suivez vos trajets en temps réel<br class="desktop-break">
-            et préparez vos alternatives plan B en cas d’imprévus.</p>
+<main>
+    <section class="trips-hero" aria-labelledby="titre-trajets">
+        <img class="trips-hero-photo" src="assets/trajets/hero.jpg" alt="" fetchpriority="high">
+        <div class="trajets-page intro trips-hero-content">
+            <h1 id="titre-trajets">Mes trajets <img class="title-line" src="assets/trajets/title-line.svg" alt=""></h1>
+            <p>Gérez vos itinéraires favoris, suivez vos trajets en temps réel<br class="desktop-break">
+                et préparez vos alternatives plan B en cas d’imprévus.</p>
+        </div>
     </section>
+
+    <div class="trajets-page trips-content">
 
     <form class="card trip-form" id="trajet-form">
         <label class="trip-field">
@@ -174,10 +179,12 @@
     <section class="notifications" aria-labelledby="notifications-title">
         <h2 id="notifications-title">Paramètres d’alerte et notifications</h2>
         <div class="card notification-card">
+            <h3>Recevoir les alertes avant le départ</h3>
             <p>Activez les notifications pour être prévenu 15 minutes avant si votre trajet nécessite un plan B</p>
             <button class="button button-amber notification-button" type="button" data-details="notifications">Activer les notifications</button>
         </div>
     </section>
+    </div>
 </main>
 
 <footer class="site-footer">
