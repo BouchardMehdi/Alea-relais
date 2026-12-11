@@ -37,15 +37,26 @@ button { cursor: pointer; }
 .header-content { min-height: 82px; padding: 0 16px; }
 .footer-content { min-height: 132px; padding: 0 16px; }
 .brand {
-    display: grid;
-    place-items: center;
-    flex: 0 0 112px;
-    height: 58px;
-    background: #d9d9d9;
-    color: #000;
-    font-size: 34px;
-    line-height: 1;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font: 700 21px/1.1 "Outfit", "DM Sans", sans-serif;
+    letter-spacing: -.42px;
+    white-space: nowrap;
 }
+.brand-mark {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    overflow: hidden;
+    border-radius: 15px;
+    background: var(--paper);
+}
+.brand-mark img { grid-area: 1 / 1; display: block; }
 .nav-links, .footer-nav {
     display: flex;
     align-items: center;
@@ -429,12 +440,12 @@ body:has(.trip-map.map-expanded) { overflow: hidden; }
     .trip-info .carbon { padding-left: 21px; }
     .route-arrow { margin-inline: 24px 17px; }
     .plan-details { flex-wrap: wrap; }
-}
-
-@media (max-width: 1020px) {
     .header-content, .footer-content { gap: 18px; }
+    .footer-content { flex-wrap: wrap; }
     .header-content { min-height: 82px; flex-wrap: wrap; padding: 10px 20px; }
-    .brand { flex-basis: 114px; height: 59px; font-size: 36px; }
+    .brand { gap: 8px; font-size: 19px; }
+    .brand-mark { width: 48px; height: 48px; }
+    .brand-mark img { transform: scale(.85); }
     .menu-toggle {
         display: block;
         margin-left: auto;
@@ -449,6 +460,9 @@ body:has(.trip-map.map-expanded) { overflow: hidden; }
     .nav-links.is-open { display: flex; flex-wrap: wrap; gap: 14px 24px; }
     .nav-links a + a { margin-left: 0; }
     .nav-links a + a::before, .nav-rule { display: none; }
+}
+
+@media (max-width: 1020px) {
     .trajets-page { width: calc(100% - 48px); padding-top: 48px; }
     .trip-form { margin-top: 36px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: 24px; }
     .date-field { grid-column: 1 / 3; margin-left: 0; }
@@ -518,7 +532,9 @@ body:has(.trip-map.map-expanded) { overflow: hidden; }
 
 @media (max-width: 400px) {
     .header-content { padding-inline: 10px; gap: 8px; }
-    .brand { flex-basis: 76px; height: 50px; font-size: 30px; }
+    .brand { font-size: 17px; }
+    .brand-mark { width: 42px; height: 42px; border-radius: 11px; }
+    .brand-mark img { transform: scale(.75); }
     .trip-form { grid-template-columns: minmax(0, 1fr) 33px; }
     .trip-form > :nth-child(n+3) { grid-column: 1 / -1; }
     .trip-info { grid-template-columns: 1fr; }

@@ -7,7 +7,7 @@
     <title>Mes trajets — Aléa Relais</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;500;600;700&amp;family=Outfit:wght@700&amp;display=swap" rel="stylesheet">
     <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,700&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
           integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -21,7 +21,13 @@
 <body>
 <header class="site-header">
     <div class="header-content">
-        <a class="brand" href="index.html" aria-label="Aléa Relais, accueil">logo</a>
+        <a class="brand" href="index.html" aria-label="Aléa Relais, accueil">
+            <span class="brand-mark" aria-hidden="true">
+                <img src="assets/brand/badge.svg" alt="">
+                <img src="assets/brand/bus.svg" alt="">
+            </span>
+            <span>Aléa Relais</span>
+        </a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
         <nav class="nav-links" id="primary-navigation" aria-label="Navigation principale">
             <a href="trajets.html" aria-current="page">Mes trajets</a>
@@ -191,7 +197,13 @@
 
 <footer class="site-footer">
     <div class="footer-content">
-        <a class="brand" href="index.html" aria-label="Aléa Relais, accueil">logo</a>
+        <a class="brand" href="index.html" aria-label="Aléa Relais, accueil">
+            <span class="brand-mark" aria-hidden="true">
+                <img src="assets/brand/badge.svg" alt="">
+                <img src="assets/brand/bus.svg" alt="">
+            </span>
+            <span>Aléa Relais</span>
+        </a>
         <nav class="footer-nav" aria-label="Navigation du pied de page">
             <a href="trajets.html" aria-current="page">Mes trajets</a>
             <a href="index.html#solutions">Les plan B</a>
